@@ -1536,7 +1536,17 @@ function claimClick(b, T) {
   if (d.payProof !== undefined) { showProof(d.payProof); return true; }
   return false;
 }
-$("content").addEventListener("click", e => { if (e.target.closest("#send-wa")) { claimSent(); celebrate(); } });
+// Save before WhatsApp opens; the check mark and confetti wait until the person is back, so nothing animates in the background.
+$("content").addEventListener("click", e => {
+  if (!e.target.closest("#send-wa")) return;
+  claimSent(); keepPlace();
+  let done = false;
+  const show = () => { if (done) return; done = true; document.removeEventListener("visibilitychange", onBack); celebrate(); };
+  const onBack = () => { if (document.visibilityState === "visible") show(); };
+  document.addEventListener("visibilitychange", onBack);
+  // Some phones open WhatsApp without hiding the app (e.g. a desktop browser tab): show it after a moment.
+  setTimeout(() => { if (document.visibilityState === "visible") show(); }, 1200);
+});
 setInterval(() => { if (S.claim && document.visibilityState === "visible" && ["food", "bill"].includes(tab)) claimSync(true); }, 15000);
 document.addEventListener("visibilitychange", () => { if (S.claim && document.visibilityState === "visible") claimSync(true); });
 
@@ -1885,8 +1895,25 @@ function dropCovered() {
   for (const c of S.costs) if (c.covered !== undefined) { c.amount = Math.max(0, (+c.amount || 0) - (+c.covered || 0)); delete c.covered; delete c.coveredBy; }
 }
 window.claude?.hot?.snapshot?.(() => ({ S: JSON.parse(JSON.stringify(S)), P: Object.assign({}, P), tab }));
+// Phones may close the app in the background (e.g. while tagging people in WhatsApp). Remember where the person was,
+// so coming back within 2 hours opens the same page instead of the start screen.
+const RESUME_KEY = "bagi-rata-resume";
+function keepPlace() {
+  save();
+  try { localStorage.setItem(RESUME_KEY, JSON.stringify({ tab: tab === "setelan" ? back : tab, kind: P.kind, at: Date.now() })); } catch (e) {}
+}
+addEventListener("pagehide", keepPlace);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") keepPlace(); });
+function resumePlace() {
+  try {
+    const r = JSON.parse(localStorage.getItem(RESUME_KEY));
+    if (!r || !P.kind || r.kind !== P.kind || Date.now() - r.at > 2 * 3600e3) return;
+    const t = toMode(r.tab, P.mode);
+    if ((guided() ? steps() : tabsList()).includes(t)) { tab = t; back = t; }
+  } catch (e) {}
+}
 const boot = data => {
-  if (data && data.S) { S = data.S; if (VIEWS[data.tab]) tab = data.tab; }
+  if (data && data.S) { S = data.S; if (VIEWS[data.tab]) tab = data.tab; } else resumePlace();
   if (data && data.P) P = Object.assign(P, data.P);
   tab = tab === "setelan" ? tab : toMode(tab, P.mode);
   if (data && data.P) P = Object.assign(P, data.P);
