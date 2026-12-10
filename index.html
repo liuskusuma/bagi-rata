@@ -1283,7 +1283,7 @@ function viewHome(T) {
     </div>
     <p class="foot">${T.hWeightNote}</p>
     ${h.members.length ? `<div class="group-title">${T.hWa}</div>
-    <div class="group">${h.members.map(p => `<div class="row"><label>${pname(p)}</label><input type="tel" inputmode="tel" aria-label="${T.hWa} ${esc(p.name)}" ${hAttr("mwa", p.id)} value="${esc(p.wa || "")}" placeholder="08…"></div>`).join("")}</div>
+    <div class="group">${h.members.map(p => `<div class="row"><label data-hlbl="${p.id}">${pname(p)}</label><input type="tel" inputmode="tel" aria-label="${T.hWa} ${esc(p.name)}" ${hAttr("mwa", p.id)} value="${esc(p.wa || "")}" placeholder="08…"></div>`).join("")}</div>
     <p class="foot">${T.hWaNote}</p>` : ""}
     <div class="group-title">${T.hPayment}</div>
     <div class="group">
@@ -1295,7 +1295,7 @@ function viewHome(T) {
     </div>
     <p class="foot">${T.hCollectorNote}</p>
     ${h.members.length ? `<div class="group-title">${T.hDays(monthName(h.month))}</div>
-    <div class="group">${h.members.map(p => `<div class="row"><span class="lbl">${pname(p)}</span>
+    <div class="group">${h.members.map(p => `<div class="row"><span class="lbl" data-hlbl="${p.id}">${pname(p)}</span>
       <div class="stepper"><button type="button" data-h-day="-1" data-hid="${p.id}" aria-label="${T.less}">−</button><span>${T.hDayN(hDaysOf(h, m, h.month, p.id))}</span><button type="button" data-h-day="1" data-hid="${p.id}" aria-label="${T.more}">+</button></div></div>`).join("")}</div>
     <p class="foot">${T.hDaysNote}</p>` : ""}
     <div class="group" style="margin-top:24px"><div class="row"><button type="button" class="addrow" id="h-del-house" style="color:var(--danger, #ff6b5e)">${T.hDelHouse}</button></div></div>`;
@@ -1372,7 +1372,7 @@ function houseEdit(e) {
   const el = e.target, k = el.dataset.h; if (!k || !isHouse()) return false;
   const h = HS(), m = HM(), id = el.dataset.hid, b = id && m.bills.find(x => x.id === id);
   if (k === "name") h.name = el.value;
-  else if (k === "mname") { const p = h.members.find(x => x.id === id); if (p) p.name = el.value; }
+  else if (k === "mname") { const p = h.members.find(x => x.id === id); if (p) { p.name = el.value; $("content").querySelectorAll(`[data-hlbl="${id}"]`).forEach(x => x.textContent = el.value || L().noName); } }
   else if (k === "mwa") { const p = h.members.find(x => x.id === id); if (p) p.wa = el.value; }
   else if (k === "payer") h.payer = el.value;
   else if (k === "due") h.due = Math.max(0, Math.min(31, num(el.value)));
