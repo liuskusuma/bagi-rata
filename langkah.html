@@ -473,9 +473,9 @@ const STR = {
     sideSample: "Semua isian mulai kosong dan tersimpan di HP/browser masing-masing.", reset: "Kosongkan semua data", guide: "Warna tema ini", guideType: "Outfit untuk judul dan angka besar, Plus Jakarta Sans untuk teks.", settings: "Setelan",
     offerTitle: "Baru pertama kali?", offerText: "Mode Terpandu menuntun Anda satu halaman per langkah sampai tagihan siap dikirim.", offerYes: "Coba Terpandu", offerNo: "Pakai Standar", offerNote: "Bisa diganti kapan saja di Setelan > Tampilan.",
     kindAsk: "Mau bagi apa?", kindIntro: "Pilih jenisnya. Isian yang tidak dipakai akan disembunyikan.", kindTitle: "Jenis tagihan", kindSub: "Pilih jenis tagihan",
-    tennis: "Olahraga", split: "Split Bill", tennisDesc: "Lapangan, jam main, bola atau kok, dan makanan", sportAsk: "Olahraga apa?", sportNote: "Hitungannya sama untuk semua olahraga. Yang berubah hanya nama biaya dan contoh isian.", splitDesc: "Makan bareng, belanja, atau patungan apa saja",
+    tennis: "Olahraga", split: "Split Bill", tennisDesc: "Lapangan, jam main, bola atau kok, dan makanan", sportAsk: "Olahraga apa?", sportNote: "Hitungannya sama untuk semua olahraga. Yang berubah hanya nama biaya dan contoh isian.", splitDesc: "Makan bareng, belanja, atau patungan apa saja", house: "Kontrakan & Tagihan", houseDesc: "Kontrakan atau kos bareng: sewa, listrik, wifi, tiap bulan",
     remember: "Ingat pilihan saya", rememberNote: "Kalau dinyalakan, layar ini dilewati waktu aplikasi dibuka. Jenis tagihan tetap bisa diganti di sini, di Setelan, atau lewat tombol di header.",
-    kindNote: "Isian Olahraga dan Split Bill disimpan terpisah, jadi pindah jenis tidak menghapus apa pun.",
+    kindNote: "Isian Olahraga, Split Bill, dan Kontrakan & Tagihan disimpan terpisah, jadi pindah jenis tidak menghapus apa pun.",
     extras: "Biaya lain (dibagi rata)", addExtra: "+ Ongkir, parkir, dll.", extraNote: "Dibagi sama besar ke semua orang. Service dan pajak tidak dikenakan ke biaya ini.", extraName: "Parkir",
     all: "Semua", payer: "Dibayar oleh", payerNone: "Tidak ada", payerTag: "bayar duluan", payerNote: "Yang bayar duluan ikut menanggung bagiannya, tapi tidak ditagih di pesan.", known: "Pernah ikut", eventNote: "Judul jadi baris pertama pesan. Tempat boleh dikosongkan."
   },
@@ -524,9 +524,9 @@ const STR = {
     sideSample: "Everything starts blank and is saved on each phone or browser.", reset: "Clear all data", guide: "Colors in this theme", guideType: "Outfit for titles and big numbers, Plus Jakarta Sans for text.", settings: "Settings",
     offerTitle: "First time here?", offerText: "Guided mode walks you through one page per step until the bill is ready to send.", offerYes: "Try Guided", offerNo: "Use Standard", offerNote: "You can change this any time in Settings > Layout.",
     kindAsk: "What are you splitting?", kindIntro: "Pick one. Fields you don't need are hidden.", kindTitle: "Bill type", kindSub: "Choose a bill type",
-    tennis: "Sports", split: "Split Bill", tennisDesc: "Courts, hours played, balls or shuttles, and food", sportAsk: "Which sport?", sportNote: "The math is the same for every sport. Only the cost names and examples change.", splitDesc: "A meal out, shopping, or chipping in for anything",
+    tennis: "Sports", split: "Split Bill", tennisDesc: "Courts, hours played, balls or shuttles, and food", sportAsk: "Which sport?", sportNote: "The math is the same for every sport. Only the cost names and examples change.", splitDesc: "A meal out, shopping, or chipping in for anything", house: "Rent & Bills", houseDesc: "Shared house or flat: rent, power, wifi, every month",
     remember: "Remember my choice", rememberNote: "When on, this screen is skipped when the app opens. You can still switch here, in Settings, or with the button in the header.",
-    kindNote: "Sports and Split Bill entries are kept apart, so switching never clears anything.",
+    kindNote: "Sports, Split Bill and Rent & Bills entries are kept apart, so switching never clears anything.",
     extras: "Other costs (split evenly)", addExtra: "+ Delivery, parking, etc.", extraNote: "Split evenly among everyone. Service and tax are not added to these.", extraName: "Parking",
     all: "All", payer: "Paid by", payerNone: "Nobody", payerTag: "paid", payerNote: "Whoever paid first still has a share, but is left out of the message.", known: "Joined before", eventNote: "The title is the first line of the message. Place is optional."
   }
@@ -633,7 +633,7 @@ prefersDark?.addEventListener?.("change", applyCourt);
 new MutationObserver(applyCourt).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
 // ---------- Data ----------
-const KEY = "bagi-rata-v3", KEY_SPLIT = "bagi-rata-split-v1", PKEY = "bagi-rata-iphone-prefs", OLD_KEYS = ["bagi-rata-steps-v1", "bagi-rata-iphone-v2"];
+const KEY = "bagi-rata-v3", KEY_SPLIT = "bagi-rata-split-v1", KEY_HOUSE = "bagi-rata-house-v1", PKEY = "bagi-rata-iphone-prefs", OLD_KEYS = ["bagi-rata-steps-v1", "bagi-rata-iphone-v2"];
 // New sessions start blank; the three usual cost rows are kept as named placeholders.
 // New bills start with names in the app language (English unless the phone chose Indonesian).
 // Sports share one calculation; a sport only changes names, icons and the starting cost rows.
@@ -673,7 +673,7 @@ const SPLIT_SAMPLE = () => ({
 let S, P;
 let firstRun = false;
 try { const saved = localStorage.getItem(PKEY); firstRun = !saved; P = JSON.parse(saved) || {}; } catch (e) { P = {}; }
-const isSplit = () => P.kind === "split";
+const isSplit = () => P.kind === "split", isHouse = () => P.kind === "house";
 const SAMPLE = id => isSplit() ? SPLIT_SAMPLE() : TENNIS_SAMPLE(id);
 // Each bill type keeps its own saved entries, so switching between them never clears anything.
 // Service and tax used to be percentages (tax always 10% of the subtotal); they are now the Rupiah amounts on the bill.
@@ -686,6 +686,7 @@ function migrateSvc(d) {
   delete d.foodSvc; delete d.foodTax;
 }
 function loadS() {
+  if (isHouse()) return SPLIT_SAMPLE(); // Kontrakan & Tagihan keeps its data in H; S stays an empty bill nobody sees.
   let d = null;
   try { d = JSON.parse(isSplit() ? localStorage.getItem(KEY_SPLIT) || "null" : localStorage.getItem(KEY) || OLD_KEYS.map(k => localStorage.getItem(k)).find(Boolean) || "null"); } catch (e) {}
   d = d || SAMPLE();
@@ -703,7 +704,7 @@ try { const m = new URLSearchParams(location.search).get("mode"); if (!P.mode &&
 // First-time users are offered Guided mode once, on the first screen; afterwards it lives only in Settings.
 if (firstRun) P.offerGuided = true;
 P = Object.assign({ lang: "en", court: "cf", mode: "tabs" }, P);
-const save = () => { try { localStorage.setItem(isSplit() ? KEY_SPLIT : KEY, JSON.stringify(S)); localStorage.setItem(PKEY, JSON.stringify(P)); } catch (e) {} };
+const save = () => { try { if (isHouse()) localStorage.setItem(KEY_HOUSE, JSON.stringify(H)); else localStorage.setItem(isSplit() ? KEY_SPLIT : KEY, JSON.stringify(S)); localStorage.setItem(PKEY, JSON.stringify(P)); } catch (e) {} };
 // Split Bill reuses the same pages with its own words (People instead of Players, Items instead of Food).
 const SPLIT_STR = {
   id: {
@@ -729,8 +730,8 @@ const SPLIT_STR = {
 };
 const L_CACHE = {};
 const L = () => {
-  const k = P.lang + (isSplit() ? ":split" : ""); if (L_CACHE[k]) return L_CACHE[k];
-  const base = STR[P.lang] || STR.id, o = isSplit() ? SPLIT_STR[P.lang] || SPLIT_STR.id : {};
+  const k = P.lang + (isSplit() ? ":split" : isHouse() ? ":house" : ""); if (L_CACHE[k]) return L_CACHE[k];
+  const base = STR[P.lang] || STR.id, o = Object.assign({}, HOUSE_STR[P.lang] || HOUSE_STR.id, isHouse() ? {} : { tabs: {}, subs: {} }, isSplit() ? SPLIT_STR[P.lang] || SPLIT_STR.id : {});
   return L_CACHE[k] = Object.assign({}, base, o, { tabs: Object.assign({}, base.tabs, { kind: "Bagi Rata" }, o.tabs), subs: Object.assign({}, base.subs, { kind: base.kindSub }, o.subs) });
 };
 const uid = p => p + Math.random().toString(36).slice(2, 8);
@@ -868,13 +869,14 @@ const ICON = {
 };
 const STEPS_T = ["match", "place", "pay", "players", "cost", "food", "bill"], STEPS_S = ["event", "pay", "players", "food", "bill"];
 const TABS_T = ["sesi", "players", "cost", "food", "bill"], TABS_S = ["event", "players", "food", "bill"];
-const steps = () => isSplit() ? STEPS_S : STEPS_T;
-const tabsList = () => isSplit() ? TABS_S : TABS_T;
+const TABS_H = ["home", "hbills", "hres", "hhist"];
+const steps = () => isSplit() ? STEPS_S : isHouse() ? TABS_H : STEPS_T;
+const tabsList = () => isSplit() ? TABS_S : isHouse() ? TABS_H : TABS_T;
 const firstTab = () => guided() ? steps()[0] : tabsList()[0];
-const TAB_ICON = { event: ICON.sesi, sesi: ICON.sesi, players: ICON.pemain, cost: ICON.biaya, food: ICON.makanan, bill: ICON.tagihan };
+const TAB_ICON = { event: ICON.sesi, sesi: ICON.sesi, players: ICON.pemain, cost: ICON.biaya, food: ICON.makanan, bill: ICON.tagihan, home: '<svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>', hbills: ICON.biaya, hres: ICON.tagihan, hhist: '<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>' };
 const guided = () => P.mode === "guided";
 // Same place in the other layout: the three Sesi steps fold into one tab and back.
-const toMode = (k, m) => isSplit() ? (m !== "guided" && k === "pay" ? "event" : k)
+const toMode = (k, m) => isHouse() ? k : isSplit() ? (m !== "guided" && k === "pay" ? "event" : k)
   : m === "guided" ? (k === "sesi" ? "match" : k) : (["match", "place", "pay"].includes(k) ? "sesi" : k);
 // The bill-type picker opens first unless the person asked to remember their choice.
 let tab = P.kind && P.rememberKind ? firstTab() : "kind", back = firstTab(), open = null;
@@ -1099,6 +1101,271 @@ function viewTagihan(T) {
     </div>${viewPays(T, res)}`;
 }
 
+// ---------- Kontrakan & Tagihan / Rent & Bills: monthly shared-house bills (rent, power, wifi, water) ----------
+// Each home keeps its members (room weight for rent), who pays the landlord and the bank account. Each month keeps its
+// bills, how long each person stayed and who has paid. A new month copies last month's bills; an unpaid month carries over.
+const HOUSE_STR = {
+  id: {
+    tabs: { home: "Kontrakan", hbills: "Tagihan", hres: "Hasil", hhist: "Riwayat" },
+    subs: { home: "Penghuni dan pembayaran", hbills: "Tagihan bulanan", hres: "Siapa transfer berapa", hhist: "Bulan-bulan sebelumnya" },
+    months: ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"],
+    hName: "Nama kontrakan", hNamePh: "Kontrakan Tebet", hDefault: "Kontrakan", hMembers: n => `Penghuni (${n})`, hAddMember: "+ Tambah penghuni",
+    hWeight: "Bobot kamar", hWeightNote: "Bobot kamar dipakai untuk membagi tagihan \"Per kamar\" (biasanya sewa). Kamar besar ×1,5 artinya bayar 1,5 kali kamar biasa.",
+    hPayment: "Pembayaran", hCollector: "Yang bayar ke pemilik", hCollectorNote: "Semua penghuni transfer ke orang ini. Rekening di bawah muncul di baris terakhir pesan.", hDue: "Jatuh tempo tiap tanggal", hNone: "Pilih",
+    hDays: m => `Hari tinggal (${m})`, hDaysNote: "Hari tinggal hanya mengubah tagihan yang dibagi \"Per hari\", misalnya listrik.", hDayN: n => `${n} hari`,
+    hBill: "Tagihan", hBillName: "Nama tagihan", hAddBill: "+ Tambah tagihan", hPaidBy: "Dibayar oleh", hTotal: "Total bulan ini",
+    hSplit: { equal: "Rata", room: "Per kamar", days: "Per hari", pick: "Pilih orang" },
+    hSplitNote: "Rata: sama besar. Per kamar: sesuai bobot kamar. Per hari: sesuai hari tinggal. Pilih orang: dibagi rata ke yang dipilih. Tagihan yang dibayar penghuni lain otomatis dipotong dari tagihannya.",
+    hCopied: m => `Tagihan disalin dari ${m}. Ubah nominal yang berubah, misalnya token listrik.`, hEmpty: "Belum ada tagihan. Tambahkan sewa, listrik, wifi, air, dan lainnya.",
+    hNeedMembers: "Belum ada penghuni. Tambahkan dulu di halaman Kontrakan.", hNeedCollector: "Pilih dulu siapa yang bayar ke pemilik di halaman Kontrakan.",
+    hInto: n => `Masuk ke ${n}`, hBilling: n => `Ditagih ${n} orang`, hOwn: "Bagian sendiri, tidak perlu transfer", hYou: "yang bayar",
+    hShare: "Bagian", hPaidBills: n => `Sudah bayar ${n}`, hCarry: m => `Sisa ${m} belum dibayar`, hRefund: n => `${n} transfer ke orang ini`,
+    hPaidTag: "Lunas", hMarkPaid: "Tandai lunas", hPaidNote: "Ketuk Tandai lunas kalau sudah transfer. Yang belum lunas terbawa ke bulan berikutnya.",
+    hWaMsg: "Pesan WhatsApp", hDueLine: d => `Jatuh tempo: ${d}`, hCarryShort: m => `+ sisa ${m}`, hDaysShort: n => `${n} hari`, hGets: (n, a) => `${n} transfer ${a}`,
+    hMonths: "Bulan", hOpenMonth: "Buka", hNextMonth: m => `+ Buat tagihan ${m}`, hHistNote: "Ketuk satu bulan untuk membuka tagihannya. Bulan baru otomatis menyalin tagihan bulan sebelumnya.",
+    hPaidCount: (a, b) => `${a} dari ${b} lunas`, hDelHouse: "Hapus kontrakan ini", hDelConfirm: n => `Hapus kontrakan "${n}" beserta semua bulannya?`, hDelBill: "Hapus tagihan",
+    perPlayer: "Per orang", hSamples: [["Sewa", "room"], ["Listrik", "days"], ["Wifi", "equal"], ["Air", "equal"]], hNew: "Kontrakan baru", hWhich: "Kontrakan yang mana?", hPeople: n => `${n} orang`
+  },
+  en: {
+    tabs: { home: "Place", hbills: "Bills", hres: "Result", hhist: "History" },
+    subs: { home: "Housemates and payment", hbills: "Monthly bills", hres: "Who transfers what", hhist: "Past months" },
+    months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+    hName: "Place name", hNamePh: "Our flat", hDefault: "Our place", hMembers: n => `Housemates (${n})`, hAddMember: "+ Add housemate",
+    hWeight: "Room weight", hWeightNote: "Room weight is used for bills split \"By room\" (usually rent). A big room ×1.5 pays 1.5 times a normal room.",
+    hPayment: "Payment", hCollector: "Pays the landlord", hCollectorNote: "Everyone transfers to this person. The bank account below is the last line of the message.", hDue: "Due every month on day", hNone: "Choose",
+    hDays: m => `Days at home (${m})`, hDaysNote: "Days at home only change bills split \"By day\", such as power.", hDayN: n => `${n} days`,
+    hBill: "Bill", hBillName: "Bill name", hAddBill: "+ Add bill", hPaidBy: "Paid by", hTotal: "Total this month",
+    hSplit: { equal: "Equal", room: "By room", days: "By day", pick: "Pick people" },
+    hSplitNote: "Equal: same for everyone. By room: by room weight. By day: by days at home. Pick people: split evenly among those picked. A bill paid by another housemate is taken off their share.",
+    hCopied: m => `Bills copied from ${m}. Change any amount that changed, such as power.`, hEmpty: "No bills yet. Add rent, power, wifi, water and the rest.",
+    hNeedMembers: "No housemates yet. Add them on the Place page first.", hNeedCollector: "First choose who pays the landlord on the Place page.",
+    hInto: n => `Goes to ${n}`, hBilling: n => `Billing ${n} people`, hOwn: "Own share, no transfer needed", hYou: "pays landlord",
+    hShare: "Share", hPaidBills: n => `Already paid ${n}`, hCarry: m => `Left from ${m}`, hRefund: n => `${n} transfers to this person`,
+    hPaidTag: "Paid", hMarkPaid: "Mark paid", hPaidNote: "Tap Mark paid once someone has transferred. Anything unpaid carries over to next month.",
+    hWaMsg: "WhatsApp message", hDueLine: d => `Due: ${d}`, hCarryShort: m => `+ ${m} left`, hDaysShort: n => `${n} days`, hGets: (n, a) => `${n} transfers ${a}`,
+    hMonths: "Months", hOpenMonth: "Open", hNextMonth: m => `+ Start ${m} bills`, hHistNote: "Tap a month to open its bills. A new month copies the bills of the month before.",
+    hPaidCount: (a, b) => `${a} of ${b} paid`, hDelHouse: "Delete this place", hDelConfirm: n => `Delete "${n}" and all its months?`, hDelBill: "Delete bill",
+    perPlayer: "Per person", hSamples: [["Rent", "room"], ["Power", "days"], ["Wifi", "equal"], ["Water", "equal"]], hNew: "New place", hWhich: "Which place?", hPeople: n => `${n} ${n === 1 ? "person" : "people"}`
+  }
+};
+const HOUSE_ICON = '<svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>';
+const HIST_ICON = '<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>';
+function loadH() {
+  let d = null; try { d = JSON.parse(localStorage.getItem(KEY_HOUSE) || "null"); } catch (e) {}
+  d = d && Array.isArray(d.houses) ? d : { houses: [], cur: "" };
+  return d;
+}
+let H = loadH(), houseOpen = false;
+const monthKey = (dt = new Date()) => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}`;
+const monthShift = (k, n) => { const [y, m] = k.split("-").map(Number); return monthKey(new Date(y, m - 1 + n, 1)); };
+const monthDays = k => { const [y, m] = k.split("-").map(Number); return new Date(y, m, 0).getDate(); };
+const monthName = (k, short) => { const [y, m] = k.split("-").map(Number), n = L().months[m - 1]; return short ? n.slice(0, 3) : `${n} ${y}`; };
+function newHouse() {
+  const T = L(), h = { id: uid("h"), name: "", members: [], payer: "", due: 5, bankName: "", bankNo: "", bankHolder: "", round: "near1000", month: monthKey(), months: {} };
+  h.months[h.month] = { bills: T.hSamples.map(([name, split]) => ({ id: uid("b"), name, amount: 0, split, paidBy: "", who: [] })), days: {}, paid: {} };
+  H.houses.push(h); H.cur = h.id; return h;
+}
+// The current home; one is made when the mode is opened without any.
+const HS = () => H.houses.find(h => h.id === H.cur) || H.houses[0] || newHouse();
+const hName = h => h.name.trim() || L().hDefault;
+// A month with no bills yet starts as a copy of the latest earlier month (same bills and amounts; days and payments reset).
+function ensureMonth(h, k) {
+  if (h.months[k]) return h.months[k];
+  const prev = Object.keys(h.months).filter(x => x < k).sort().pop();
+  const src = prev && h.months[prev];
+  return h.months[k] = { bills: src ? src.bills.map(b => Object.assign({}, b, { id: uid("b"), who: (b.who || []).slice() })) : [], days: {}, paid: {}, from: prev || "" };
+}
+const HM = () => { const h = HS(); return ensureMonth(h, h.month); };
+const hDaysOf = (h, m, k, id) => Math.max(0, Math.min(monthDays(k), m.days[id] ?? monthDays(k)));
+const hRound = (h, v) => h.round === "0" ? Math.round(v) : Math.sign(v) * Math.round(Math.abs(v) / 1000) * 1000;
+// One month's result. owe > 0: transfers that much to the collector; owe < 0: the collector transfers it back.
+// An unpaid month adds its whole amount (which already includes older carry-overs) to the next month.
+function houseCalc(h, k, depth = 0) {
+  const m = h.months[k] || { bills: [], days: {}, paid: {} }, mem = h.members, col = mem.find(p => p.id === h.payer) ? h.payer : "";
+  const share = {}, paid = {}, parts = {};
+  for (const p of mem) { share[p.id] = 0; paid[p.id] = 0; parts[p.id] = []; }
+  for (const b of m.bills) {
+    const a = Math.max(0, +b.amount || 0); if (!a) continue;
+    const here = mem.filter(p => hDaysOf(h, m, k, p.id) > 0);
+    const group = b.split === "pick" ? mem.filter(p => (b.who || []).includes(p.id)) : here;
+    const wt = p => b.split === "room" ? Math.max(0, +p.w || 1) : b.split === "days" ? hDaysOf(h, m, k, p.id) : 1;
+    const sum = group.reduce((t, p) => t + wt(p), 0);
+    if (sum > 0) for (const p of group) { const v = a * wt(p) / sum; share[p.id] += v; parts[p.id].push({ name: b.name, v }); }
+    const by = mem.some(p => p.id === b.paidBy) ? b.paidBy : col;
+    if (by) paid[by] += a;
+  }
+  const prevK = Object.keys(h.months).filter(x => x < k).sort().pop();
+  const prev = prevK && depth < 24 ? houseCalc(h, prevK, depth + 1) : null;
+  const rows = mem.map(p => {
+    const carry = prev && p.id !== col && !prev.m.paid[p.id] ? (prev.rows.find(r => r.p.id === p.id)?.owe || 0) : 0;
+    const owe = p.id === col ? 0 : hRound(h, share[p.id] - paid[p.id]) + carry;
+    return { p, share: share[p.id], paid: paid[p.id], parts: parts[p.id], carry, owe, days: hDaysOf(h, m, k, p.id) };
+  });
+  const total = m.bills.reduce((t, b) => t + Math.max(0, +b.amount || 0), 0);
+  return { m, k, col, rows, total, prevK, collected: rows.reduce((t, r) => t + Math.max(0, r.owe), 0) };
+}
+const jt = n => n >= 1e6 && n % 1e5 === 0 ? `${(n / 1e6).toLocaleString(P.lang === "id" ? "id-ID" : "en-US")}${P.lang === "id" ? "jt" : "m"}` : rb(n);
+function houseMessage(h, res) {
+  const T = L(), dim = monthDays(res.k), byDay = res.m.bills.some(b => b.split === "days" && +b.amount);
+  const colName = res.col ? h.members.find(p => p.id === res.col).name.trim() : "";
+  const [y, mo] = res.k.split("-").map(Number), due = Math.min(+h.due || 0, dim);
+  const lines = [`🏠 ${hName(h)} – ${monthName(res.k)}`];
+  if (due) lines.push(T.hDueLine(`${due} ${T.months[mo - 1].slice(0, 3)}`));
+  const list = res.m.bills.filter(b => +b.amount).map(b => `${b.name.trim() || T.hBill} ${jt(+b.amount)}`);
+  if (list.length) lines.push("", list.join(" · "));
+  lines.push("");
+  for (const r of res.rows) {
+    if (r.p.id === res.col) continue;
+    const notes = [];
+    if (r.carry) notes.push(T.hCarryShort(`${monthName(res.prevK, true)} ${rb(r.carry)}`));
+    if (byDay && r.days < dim) notes.push(T.hDaysShort(r.days));
+    const amt = r.owe >= 0 ? rb(r.owe) : `(${T.hGets(colName, rb(-r.owe))})`;
+    lines.push(`${r.p.name.trim() || T.noName} - ${amt}${notes.length ? ` (${notes.join(", ")})` : ""}`);
+  }
+  const bank = [h.bankName, h.bankNo, h.bankHolder ? "a/n " + h.bankHolder : ""].map(x => (x || "").trim()).filter(Boolean).join(" ");
+  if (bank) lines.push("", bank);
+  return lines.join("\n");
+}
+const hAttr = (k, id) => `data-h="${k}"${id ? ` data-hid="${id}"` : ""}`;
+function viewHome(T) {
+  const h = HS(), m = HM();
+  return `
+    <div class="group-title">${T.hName}</div>
+    <div class="group"><div class="row"><input class="left" aria-label="${T.hName}" ${hAttr("name")} value="${esc(h.name)}" placeholder="${T.hNamePh}" style="font-weight:600"></div></div>
+    <div class="group-title">${T.hMembers(h.members.length)}</div>
+    <div class="group">
+      ${h.members.map(p => `<div class="row"><button type="button" class="minus" data-h-del-member="${p.id}" aria-label="${T.del} ${esc(p.name)}">−</button>
+        <input class="left" aria-label="${T.name}" ${hAttr("mname", p.id)} value="${esc(p.name)}" placeholder="${T.name}">
+        <div class="stepper" title="${T.hWeight}"><button type="button" data-h-w="-0.5" data-hid="${p.id}" aria-label="${T.less}">−</button><span>×${(+p.w || 1).toLocaleString(P.lang === "id" ? "id-ID" : "en-US")}</span><button type="button" data-h-w="0.5" data-hid="${p.id}" aria-label="${T.more}">+</button></div></div>`).join("")}
+      <div class="row"><button type="button" class="addrow" id="h-add-member">${T.hAddMember}</button></div>
+    </div>
+    <p class="foot">${T.hWeightNote}</p>
+    <div class="group-title">${T.hPayment}</div>
+    <div class="group">
+      <div class="row"><label for="h-payer">${T.hCollector}</label><select id="h-payer" ${hAttr("payer")}><option value="">${T.hNone}</option>${h.members.map(p => `<option value="${p.id}"${p.id === h.payer ? " selected" : ""}>${pname(p)}</option>`).join("")}</select></div>
+      <div class="row"><label for="h-due">${T.hDue}</label><input id="h-due" inputmode="numeric" ${hAttr("due")} value="${+h.due || ""}" placeholder="5"></div>
+      <div class="row"><label for="h-bank-name">${T.bankName}</label><input id="h-bank-name" ${hAttr("bankName")} value="${esc(h.bankName)}" placeholder="BCA"></div>
+      <div class="row"><label for="h-bank-no">${T.bankNo}</label><input id="h-bank-no" inputmode="numeric" ${hAttr("bankNo")} value="${esc(h.bankNo)}" placeholder="1234567890"></div>
+      <div class="row"><label for="h-bank-holder">${T.bankHolder}</label><input id="h-bank-holder" ${hAttr("bankHolder")} value="${esc(h.bankHolder)}" placeholder="${T.name}"></div>
+    </div>
+    <p class="foot">${T.hCollectorNote}</p>
+    ${h.members.length ? `<div class="group-title">${T.hDays(monthName(h.month))}</div>
+    <div class="group">${h.members.map(p => `<div class="row"><span class="lbl">${pname(p)}</span>
+      <div class="stepper"><button type="button" data-h-day="-1" data-hid="${p.id}" aria-label="${T.less}">−</button><span>${T.hDayN(hDaysOf(h, m, h.month, p.id))}</span><button type="button" data-h-day="1" data-hid="${p.id}" aria-label="${T.more}">+</button></div></div>`).join("")}</div>
+    <p class="foot">${T.hDaysNote}</p>` : ""}
+    <div class="group" style="margin-top:24px"><div class="row"><button type="button" class="addrow" id="h-del-house" style="color:var(--danger, #ff6b5e)">${T.hDelHouse}</button></div></div>`;
+}
+function viewHBills(T) {
+  const h = HS(), m = HM(), total = m.bills.reduce((t, b) => t + Math.max(0, +b.amount || 0), 0);
+  const splits = Object.entries(T.hSplit);
+  return `
+    ${h.members.length ? "" : `<p class="foot" style="margin-bottom:12px">${T.hNeedMembers}</p>`}
+    ${m.from && m.bills.length ? `<p class="foot" style="margin:6px 16px 4px">${T.hCopied(monthName(m.from))}</p>` : ""}
+    ${m.bills.length ? "" : `<p class="foot" style="margin:6px 16px 4px">${T.hEmpty}</p>`}
+    ${m.bills.map(b => `
+    <div class="group-title"><span>${esc(b.name || T.hBill)}</span><button type="button" class="danger" data-h-del-bill="${b.id}" aria-label="${T.hDelBill}">${TRASH}</button></div>
+    <div class="group">
+      <div class="row"><label>${T.name}</label><input aria-label="${T.hBillName}" ${hAttr("bname", b.id)} value="${esc(b.name)}" placeholder="${T.hBillName}"></div>
+      <div class="row"><label>${T.amount}</label><span class="rp">Rp</span><input aria-label="${T.amount}" class="money" inputmode="numeric" ${hAttr("bamount", b.id)} value="${money(b.amount)}" placeholder="0"></div>
+      <div class="row">${seg(`data-h-split="${b.id}"`, b.split, splits)}</div>
+      ${b.split === "pick" ? `<div class="chips">${h.members.map(p => `<button type="button" class="chip" data-h-who="${b.id}" data-p="${p.id}" aria-pressed="${(b.who || []).includes(p.id)}">${pname(p)}</button>`).join("")}</div>` : ""}
+      <div class="row"><label>${T.hPaidBy}</label><select aria-label="${T.hPaidBy}" ${hAttr("bpaid", b.id)}>${h.members.map(p => `<option value="${p.id}"${p.id === (h.members.some(x => x.id === b.paidBy) ? b.paidBy : h.payer) ? " selected" : ""}>${pname(p)}</option>`).join("")}</select></div>
+    </div>`).join("")}
+    <div class="group" style="margin-top:18px"><div class="row"><button type="button" class="addrow" id="h-add-bill">${T.hAddBill}</button></div></div>
+    <p class="foot">${T.hSplitNote}</p>
+    <div class="group" style="margin-top:14px"><div class="row"><span class="lbl">${T.hTotal}</span><span class="val">${rp(total)}</span></div></div>`;
+}
+function viewHRes(T) {
+  const h = HS(), res = houseCalc(h, h.month), colP = h.members.find(p => p.id === res.col);
+  if (!h.members.length) return `<p class="foot">${T.hNeedMembers}</p>`;
+  if (!colP) return `<p class="foot">${T.hNeedCollector}</p>`;
+  const msg = houseMessage(h, res), others = res.rows.filter(r => r.p.id !== res.col), nPaid = others.filter(r => res.m.paid[r.p.id]).length;
+  const explain = r => [
+    ...r.parts.map(x => `<div><b>${esc(x.name || T.hBill)}</b> ${fmt(x.v)}</div>`),
+    r.paid ? `<div><b>${T.hPaidBills("")}</b> −${fmt(r.paid)}</div>` : "",
+    r.carry ? `<div><b>${T.hCarry(monthName(res.prevK))}</b> +${fmt(r.carry)}</div>` : "",
+    r.p.id === res.col ? `<div>${T.hOwn}</div>` : `<div><b>${T.total}</b> ${fmt(r.owe)}</div>`].join("");
+  return `
+    <div class="group bill-hero">${MASCOT("breath", 64)}<div><small>${T.hInto(pname(colP))}</small><b>${rp(res.collected)}</b></div></div>
+    <div class="group-title">${T.perPlayer} <span class="pill ok">${T.hPaidCount(nPaid, others.length)}</span></div>
+    <div class="group">
+      ${res.rows.map(r => `<div class="row person-wrap"><button type="button" class="row person" data-open="${r.p.id}" aria-expanded="${open === r.p.id}" style="flex:1 1 auto;padding:0;min-height:0">
+          <span class="name">${pname(r.p)}${r.p.id === res.col ? `<span class="tag">${T.hYou}</span>` : ""}</span>
+          <span class="amt">${r.p.id === res.col ? rb(hRound(h, r.share)) : r.owe >= 0 ? rb(r.owe) : "−" + rb(-r.owe)}</span><span class="chev">›</span></button>
+          ${r.p.id === res.col ? "" : `<button type="button" class="chip" data-h-paid="${r.p.id}" aria-pressed="${!!res.m.paid[r.p.id]}" style="margin-left:10px;white-space:nowrap;font-size:13px;padding:6px 10px">${res.m.paid[r.p.id] ? "✓ " + T.hPaidTag : T.hMarkPaid}</button>`}</div>
+        ${open === r.p.id ? `<div class="explain">${explain(r)}</div>` : ""}`).join("")}
+    </div>
+    <p class="foot">${T.tapName} ${T.hPaidNote}</p>
+    <div class="group-title">${T.rounding}</div>
+    <div class="group"><div class="row">${seg('data-h-round', h.round, [["0", T.rNone], ["near1000", T.rNear]])}</div></div>
+    <div class="group-title">${T.hWaMsg}</div>
+    <pre class="bubble">${esc(msg)}</pre>
+    <div class="btns">
+      <a class="btn btn-wa" id="send-wa" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${T.send}</a>
+      <button type="button" class="btn btn-copy" id="h-copy">${T.copy}</button>
+    </div>`;
+}
+function viewHHist(T) {
+  const h = HS(), keys = Object.keys(h.months).sort().reverse(), next = monthShift(keys[0] || monthKey(), 1);
+  return `
+    <div class="group-title">${hName(h)} · ${T.hMonths}</div>
+    <div class="group">
+      ${keys.map(k => { const r = houseCalc(h, k), o = r.rows.filter(x => x.p.id !== r.col);
+        return `<button type="button" class="row person" data-h-month="${k}" aria-current="${k === h.month}">
+          <span class="name">${monthName(k)}<small style="display:block;color:var(--muted);font-weight:500">${rp(r.total)}${o.length ? ` · ${T.hPaidCount(o.filter(x => r.m.paid[x.p.id]).length, o.length)}` : ""}</small></span>
+          ${k === h.month ? `<span class="tag">✓</span>` : ""}<span class="chev">›</span></button>`; }).join("")}
+      <div class="row"><button type="button" class="addrow" data-h-month="${next}">${T.hNextMonth(monthName(next))}</button></div>
+    </div>
+    <p class="foot">${T.hHistNote}</p>`;
+}
+// Field edits on the house pages. Returns true when handled.
+function houseEdit(e) {
+  const el = e.target, k = el.dataset.h; if (!k || !isHouse()) return false;
+  const h = HS(), m = HM(), id = el.dataset.hid, b = id && m.bills.find(x => x.id === id);
+  if (k === "name") h.name = el.value;
+  else if (k === "mname") { const p = h.members.find(x => x.id === id); if (p) p.name = el.value; }
+  else if (k === "payer") h.payer = el.value;
+  else if (k === "due") h.due = Math.max(0, Math.min(31, num(el.value)));
+  else if (["bankName", "bankNo", "bankHolder"].includes(k)) h[k] = el.value;
+  else if (k === "bname" && b) { b.name = el.value; const t = el.closest(".group")?.previousElementSibling?.querySelector("span"); if (t) t.textContent = el.value || L().hBill; }
+  else if (k === "bamount" && b) b.amount = num(el.value);
+  else if (k === "bpaid" && b) b.paidBy = el.value;
+  if (e.type === "change" && ["payer", "bpaid"].includes(k)) render(true); else renderSummary();
+  return true;
+}
+// Button taps on the house pages. Returns true when handled (the caller re-renders).
+function houseClick(b) {
+  if (!isHouse()) return false;
+  const d = b.dataset, T = L(), h = HS(), m = HM();
+  if (d.hDelMember) { h.members = h.members.filter(p => p.id !== d.hDelMember); if (h.payer === d.hDelMember) h.payer = ""; }
+  else if (d.hW) { const p = h.members.find(x => x.id === d.hid); p.w = Math.max(0.5, Math.min(5, (+p.w || 1) + +d.hW)); }
+  else if (d.hDay) { const dim = monthDays(h.month); m.days[d.hid] = Math.max(0, Math.min(dim, hDaysOf(h, m, h.month, d.hid) + +d.hDay)); }
+  else if (b.id === "h-add-member") { const p = { id: uid("m"), name: "", w: 1 }; h.members.push(p); if (!h.payer && h.members.length === 1) h.payer = p.id; render(true); const ins = $("content").querySelectorAll('[data-h="mname"]'); ins[ins.length - 1]?.focus(); return "done"; }
+  else if (b.id === "h-del-house") { if (!confirm(T.hDelConfirm(hName(h)))) return "done"; H.houses = H.houses.filter(x => x !== h); H.cur = H.houses[0]?.id || ""; tab = "kind"; houseOpen = true; }
+  else if (b.id === "h-add-bill") { m.bills.push({ id: uid("b"), name: "", amount: 0, split: "equal", paidBy: "", who: [] }); render(true); const ins = $("content").querySelectorAll('[data-h="bname"]'); ins[ins.length - 1]?.focus(); return "done"; }
+  else if (d.hDelBill) m.bills = m.bills.filter(x => x.id !== d.hDelBill);
+  else if (d.hSplit) { const x = m.bills.find(y => y.id === d.hSplit); x.split = d.v; if (d.v === "pick" && !(x.who || []).length) x.who = h.members.map(p => p.id); }
+  else if (d.hWho) { const x = m.bills.find(y => y.id === d.hWho); x.who = x.who.includes(d.p) ? x.who.filter(y => y !== d.p) : x.who.concat(d.p); }
+  else if (d.hPaid) m.paid[d.hPaid] = !m.paid[d.hPaid];
+  else if (d.hRound !== undefined) h.round = d.v;
+  else if (d.hMonth) { h.month = d.hMonth; ensureMonth(h, h.month); tab = "hbills"; open = null; }
+  else if (b.id === "h-copy") {
+    const text = houseMessage(h, houseCalc(h, h.month));
+    const fallback = () => { const r = document.createRange(); r.selectNodeContents($("content").querySelector(".bubble")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast(T.selectFallback); };
+    try { navigator.clipboard.writeText(text).then(() => toast(T.copied), fallback); } catch (err) { fallback(); }
+    return "done";
+  } else return false;
+  return true;
+}
+// Opening a home from the start screen: the newest month is the current calendar month.
+function openHouse(id) {
+  setKind("house");
+  const h = id === "new" ? newHouse() : (H.cur = id, HS());
+  if (id !== "new") { h.month = monthKey(); ensureMonth(h, h.month); }
+  open = null; houseOpen = false;
+  tab = back = id === "new" || !h.members.length ? "home" : "hbills";
+}
+
 const KIND_ICON = {
   tennis: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6c3.2 3.2 3.2 9.6 0 12.8M18.4 5.6c-3.2 3.2-3.2 9.6 0 12.8"/></svg>',
   padel: '<svg viewBox="0 0 24 24"><path d="M10 2.8c3.9 0 6.6 2.7 6.6 6.4 0 2.7-1.4 4.6-3.4 5.6l-.9 2.2h-4.6l-.9-2.2c-2-1-3.4-2.9-3.4-5.6 0-3.7 2.7-6.4 6.6-6.4z"/><path d="M8.6 17h2.8v4.2H8.6z"/><circle cx="8" cy="8" r=".5"/><circle cx="12" cy="8" r=".5"/><circle cx="10" cy="11" r=".5"/><circle cx="19" cy="18" r="2.2"/></svg>',
@@ -1106,7 +1373,8 @@ const KIND_ICON = {
   pickleball: '<svg viewBox="0 0 24 24"><rect x="3.5" y="2.5" width="11" height="12.5" rx="5.5"/><path d="M8 15v3.5h2V15M8 18.5v3h2v-3"/><circle cx="18.5" cy="17.5" r="2.5"/></svg>',
   futsal: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.6l3.8 2.8-1.5 4.5H9.7l-1.5-4.5z"/><path d="M12 3v4.6M15.8 10.4l4.6-1.5M14.3 14.9l2.8 3.9M9.7 14.9l-2.8 3.9M8.2 10.4L3.6 8.9"/></svg>',
   other: '<svg viewBox="0 0 24 24"><path d="M8 3.5h8v5.5a4 4 0 0 1-8 0z"/><path d="M8 5.5H5a3 3 0 0 0 3 4.5M16 5.5h3a3 3 0 0 1-3 4.5M12 13v4M8.5 21h7M10 17h4v4h-4z"/></svg>',
-  split: '<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>'
+  split: '<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>',
+  house: HOUSE_ICON
 };
 function viewKind(T) {
   return `
@@ -1114,15 +1382,23 @@ function viewKind(T) {
     <div class="offer"><button type="button" class="btn offer-yes" data-offer="guided">${T.offerYes}</button><button type="button" class="btn offer-no" data-offer="tabs">${T.offerNo}</button></div>
     <p class="foot">${T.offerNote}</p>` : ""}
     ${MASCOT("wave", 128, "kind-mascot")}<div class="kind-head"><h3>${T.kindAsk}</h3><p>${T.kindIntro}</p></div>
-    <div class="kinds">${["tennis", "split"].map(k => `
-      <button type="button" class="kind" data-kind="${k}" aria-pressed="${(P.kind || "tennis") === k}"${k === "tennis" ? ` aria-expanded="${sportsOpen}" aria-controls="kind-sports"` : ""}>
-        <span class="ic">${KIND_ICON[k === "tennis" ? sport() : k]}</span><span class="tx"><b>${T[k]}${k === "tennis" ? ` <em class="sport-now">· ${sportName()}</em>` : ""}</b><small>${T[k + "Desc"]}</small></span><span class="chev" aria-hidden="true">${k === "tennis" ? CHEV_DOWN : "›"}</span>
-      </button>${k === "tennis" ? sportPicker(T, false, !sportsOpen) : ""}`).join("")}</div>
+    <div class="kinds">${["tennis", "split", "house"].map(k => {
+      const fold = k !== "split", isOpen = k === "tennis" ? sportsOpen : houseOpen;
+      return `
+      <button type="button" class="kind" data-kind="${k}" aria-pressed="${(P.kind || "tennis") === k}"${fold ? ` aria-expanded="${isOpen}" aria-controls="kind-${k}"` : ""}>
+        <span class="ic">${KIND_ICON[k === "tennis" ? sport() : k]}</span><span class="tx"><b>${T[k]}${k === "tennis" ? ` <em class="sport-now">· ${sportName()}</em>` : ""}</b><small>${T[k + "Desc"]}</small></span><span class="chev" aria-hidden="true">${fold ? CHEV_DOWN : "›"}</span>
+      </button>${k === "tennis" ? sportPicker(T, false, !sportsOpen) : k === "house" ? housePicker(T) : ""}`; }).join("")}</div>
     <div class="group" style="margin-top:28px"><div class="row"><span class="lbl">${T.remember}</span>
       <button type="button" class="switch" role="switch" id="kind-remember" aria-checked="${!!P.rememberKind}" aria-label="${T.remember}"></button></div></div>
     <p class="foot">${T.rememberNote} ${T.kindNote}</p>`;
 }
 const CHEV_DOWN = '<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
+// Saved homes fold under the Rent & Bills card, like the sports under Sports.
+function housePicker(T) {
+  const tiles = H.houses.map(h => `<button type="button" class="sport" data-house="${h.id}" aria-pressed="${isHouse() && H.cur === h.id}"><span class="sic">${HOUSE_ICON}</span>${esc(hName(h))}<small style="opacity:.75;font-weight:500;font-size:12px">${T.hPeople(h.members.length)}</small></button>`).join("");
+  return `<div class="sports" id="kind-house"${houseOpen ? "" : " hidden"}><div class="sports-ask">${T.hWhich}</div>
+    <div class="sport-grid">${tiles}<button type="button" class="sport" data-house="new"><span class="sic"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>${T.hNew}</button></div></div>`;
+}
 function sportPicker(T, inSettings, hidden) {
   return `<div class="sports${inSettings ? " in-set" : ""}"${inSettings ? "" : ` id="kind-sports"${hidden ? " hidden" : ""}`}>${inSettings ? "" : `<div class="sports-ask">${T.sportAsk}</div>`}
     <div class="sport-grid">${Object.keys(SPORTS).map(k => `<button type="button" class="sport" data-sport="${k}" aria-pressed="${!isSplit() && sport() === k}"><span class="sic">${KIND_ICON[k]}</span>${sportName(k)}</button>`).join("")}</div></div>`;
@@ -1142,7 +1418,7 @@ function setKind(k) {
 function viewSetelan(T) {
   return `
     <div class="group-title">${T.kindTitle}</div>
-    <div class="group"><div class="row">${seg('data-pref="kind"', P.kind || "tennis", [["tennis", T.tennis], ["split", T.split]])}</div>${isSplit() ? "" : `<div class="row">${sportPicker(T, true)}</div>`}
+    <div class="group"><div class="row">${seg('data-pref="kind"', P.kind || "tennis", [["tennis", T.tennis], ["split", T.split], ["house", T.house]])}</div>${(P.kind || "tennis") !== "tennis" ? "" : `<div class="row">${sportPicker(T, true)}</div>`}
       <div class="row"><span class="lbl">${T.remember}</span><button type="button" class="switch" role="switch" id="kind-remember" aria-checked="${!!P.rememberKind}" aria-label="${T.remember}"></button></div></div>
     <p class="foot">${T.kindNote}</p>
     <div class="group-title">${T.mode}</div>
@@ -1172,9 +1448,9 @@ const CLEARS = {
   event: () => { S.title = ""; S.date = ""; S.venue = ""; if (!guided()) CLEARS.pay(); }
 };
 const clearBtn = T => CLEARS[tab] ? `<button type="button" class="clear-page" id="clear-page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>${T.clearPage}</button>` : "";
-const VIEWS = { kind: viewKind, event: T => viewEvent(T) + (guided() ? "" : viewPay(T)), sesi: T => viewMatch(T) + viewPlace(T) + viewPay(T), match: viewMatch, place: viewPlace, pay: viewPay, players: viewPemain, cost: viewBiaya, food: viewMakanan, bill: viewTagihan, setelan: viewSetelan };
+const VIEWS = { kind: viewKind, event: T => viewEvent(T) + (guided() ? "" : viewPay(T)), sesi: T => viewMatch(T) + viewPlace(T) + viewPay(T), match: viewMatch, place: viewPlace, pay: viewPay, players: viewPemain, cost: viewBiaya, food: viewMakanan, bill: viewTagihan, setelan: viewSetelan, home: viewHome, hbills: viewHBills, hres: viewHRes, hhist: viewHHist };
 
-const subOf = (T, k) => k === "cost" && !isSplit() ? sportCosts().map(c => c.name).join(", ") : k === "sesi" || k === "match" ? `${sportName()} · ${T.subs[k]}` : T.subs[k];
+const subOf = (T, k) => isHouse() && TABS_H.includes(k) ? (k === "home" ? hName(HS()) : k === "hhist" ? T.subs[k] : `${hName(HS())} · ${monthName(HS().month)}`) : k === "cost" && !isSplit() ? sportCosts().map(c => c.name).join(", ") : k === "sesi" || k === "match" ? `${sportName()} · ${T.subs[k]}` : T.subs[k];
 function renderChrome() {
   const T = L(), t = COURTS[P.court];
   document.documentElement.lang = P.lang;
@@ -1200,7 +1476,7 @@ function render(keepScroll) {
   $("tabs").innerHTML = i < 0 ? `<button type="button" class="next" data-tab="${back}">${T.done}</button>`
     : (i > 0 ? `<button type="button" class="prev" data-tab="${steps()[i - 1]}">‹ ${T.back}</button>` : "")
       + (i < steps().length - 1 ? `<button type="button" class="next" data-tab="${steps()[i + 1]}">${T.next(T.tabs[steps()[i + 1]])} ›</button>`
-        : `<button type="button" class="next alt" id="new-bill">${T.newBill}</button>`);
+        : isHouse() ? "" : `<button type="button" class="next alt" id="new-bill">${T.newBill}</button>`);
   renderChrome();
   renderSummary();
 }
@@ -1231,6 +1507,12 @@ function fitTitle() {
 }
 function renderSummary() {
   fitTitle();
+  if (isHouse()) {
+    const T = L(), h = tab === "kind" ? null : HS(), r = h && houseCalc(h, h.month);
+    $("summary").hidden = !h || !["home", "hbills"].includes(tab) || !r.col;
+    if (r && r.col) $("summary").innerHTML = `<span>${T.hBilling(r.rows.filter(x => x.owe > 0).length)}</span><b>${rp(r.collected)} ›</b>`;
+    save(); return;
+  }
   const res = compute();
   $("summary").hidden = tab === "kind" || (guided() ? !["players", "cost", "food"].includes(tab) || !S.players.length : tab === "bill" || tab === "setelan");
   $("summary").innerHTML = `<span>${L().billing(res.rows.length - (PID() ? 1 : 0))}</span><b>${rp(res.collected)} ›</b>`;
@@ -1247,6 +1529,7 @@ function removePlayer(id) {
 }
 function onEdit(e) {
   const el = e.target;
+  if (houseEdit(e)) return;
   if (el.dataset.s) {
     S[el.dataset.s] = el.classList.contains("money") ? num(el.value) : el.value;
     if (el.dataset.s === "foodSvcAmt" || el.dataset.s === "foodTaxAmt") updFoodSums();
@@ -1289,7 +1572,9 @@ $("content").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   const d = b.dataset, T = L();
   if (claimClick(b, T)) return;
-  if (d.offer) { setMode(d.offer); delete P.offerGuided; back = firstTab(); }
+  const hc = houseClick(b); if (hc === "done") return;
+  if (hc) {}
+  else if (d.offer) { setMode(d.offer); delete P.offerGuided; back = firstTab(); }
   else if (d.sport) {
     // On the start screen a sport tile picks the sport and opens the bill; in Settings it only switches the sport.
     const onStart = tab === "kind", same = P.kind === "tennis" && back !== "kind";
@@ -1297,6 +1582,8 @@ $("content").addEventListener("click", e => {
     if (onStart) { delete P.offerGuided; sportsOpen = false; tab = same ? back : back = firstTab(); }
   }
   else if (d.kind === "tennis" && tab === "kind") sportsOpen = !sportsOpen;
+  else if (d.kind === "house" && tab === "kind") houseOpen = !houseOpen;
+  else if (d.house) { delete P.offerGuided; openHouse(d.house); }
   else if (d.kind) { delete P.offerGuided; const same = P.kind === d.kind && back !== "kind"; setKind(d.kind); tab = same ? back : back = firstTab(); }
   else if (b.id === "kind-remember") P.rememberKind = !P.rememberKind;
   else if (d.pref === "kind") { setKind(d.v); back = firstTab(); }
@@ -1357,9 +1644,9 @@ $("content").addEventListener("touchend", e => {
   const c = $("content"); c.classList.remove("slide-l", "slide-r"); void c.offsetWidth; c.classList.add(dx < 0 ? "slide-l" : "slide-r");
 }, { passive: true });
 $("progress").addEventListener("click", goStep);
-$("kindsw").onclick = () => { if (tab === "kind") tab = back; else { if (tab !== "setelan") back = tab; tab = "kind"; sportsOpen = false; } render(); };
+$("kindsw").onclick = () => { if (tab === "kind") tab = back; else { if (tab !== "setelan") back = tab; tab = "kind"; sportsOpen = false; houseOpen = isHouse(); } render(); };
 $("gear").onclick = () => { if (tab === "setelan") tab = back; else { back = tab; tab = "setelan"; } render(); };
-$("summary").onclick = () => { tab = "bill"; render(); };
+$("summary").onclick = () => { tab = isHouse() ? "hres" : "bill"; render(); };
 $("content").addEventListener("click", e => {
   if (!e.target.closest("#clear-page") || !CLEARS[tab]) return;
   const T = L();
@@ -1371,7 +1658,7 @@ $("reset").onclick = () => { S = SAMPLE(); open = null; tab = firstTab(); render
 $("content").addEventListener("keydown", e => {
   if (e.key !== "Enter" || e.target.tagName !== "INPUT") return;
   e.preventDefault();
-  if (e.target.dataset.col === "players") $("add-player")?.click(); else e.target.blur();
+  if (e.target.dataset.col === "players") $("add-player")?.click(); else if (e.target.dataset.h === "mname") $("h-add-member")?.click(); else e.target.blur();
 });
 
 // ---------- Claim by link: friends tick their own items on k.html; this app stays in charge of the bill ----------
