@@ -259,7 +259,10 @@ a.addrow { display: block; text-decoration: none; }
 .sport .sic svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .sport[aria-pressed="true"], .sports.in-set .sport[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); box-shadow: none; }
 .sport[aria-pressed="true"] .sic { color: var(--accent-ink); }
-.kind .chev { color: var(--muted); font-size: 22px; }
+.kind .chev { color: var(--muted); font-size: 22px; display: grid; place-items: center; }
+.kind .chev svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; }
+.kind[aria-expanded="true"] .chev svg { transform: rotate(180deg); }
+.kinds .sports[hidden] { display: none; }
 .chip.all { font-weight: 600; }
 .tag.payer { font-size: 12px; font-weight: 700; color: var(--accent-ink); background: var(--accent); border-radius: 99px; padding: 3px 9px; margin-left: auto; flex: 0 0 auto; }
 .known { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 4px; }
@@ -875,6 +878,8 @@ const toMode = (k, m) => isSplit() ? (m !== "guided" && k === "pay" ? "event" : 
   : m === "guided" ? (k === "sesi" ? "match" : k) : (["match", "place", "pay"].includes(k) ? "sesi" : k);
 // The bill-type picker opens first unless the person asked to remember their choice.
 let tab = P.kind && P.rememberKind ? firstTab() : "kind", back = firstTab(), open = null;
+// Start screen: the sport tiles stay folded under the Sports card until it is tapped.
+let sportsOpen = false;
 const pname = p => esc(p.name || L().noName);
 
 function seg(attrs, current, opts) {
@@ -1110,15 +1115,16 @@ function viewKind(T) {
     <p class="foot">${T.offerNote}</p>` : ""}
     ${MASCOT("wave", 128, "kind-mascot")}<div class="kind-head"><h3>${T.kindAsk}</h3><p>${T.kindIntro}</p></div>
     <div class="kinds">${["tennis", "split"].map(k => `
-      <button type="button" class="kind" data-kind="${k}" aria-pressed="${(P.kind || "tennis") === k}">
-        <span class="ic">${KIND_ICON[k === "tennis" ? sport() : k]}</span><span class="tx"><b>${T[k]}${k === "tennis" ? ` <em class="sport-now">· ${sportName()}</em>` : ""}</b><small>${T[k + "Desc"]}</small></span><span class="chev" aria-hidden="true">›</span>
-      </button>${k === "tennis" ? sportPicker(T) : ""}`).join("")}</div>
+      <button type="button" class="kind" data-kind="${k}" aria-pressed="${(P.kind || "tennis") === k}"${k === "tennis" ? ` aria-expanded="${sportsOpen}" aria-controls="kind-sports"` : ""}>
+        <span class="ic">${KIND_ICON[k === "tennis" ? sport() : k]}</span><span class="tx"><b>${T[k]}${k === "tennis" ? ` <em class="sport-now">· ${sportName()}</em>` : ""}</b><small>${T[k + "Desc"]}</small></span><span class="chev" aria-hidden="true">${k === "tennis" ? CHEV_DOWN : "›"}</span>
+      </button>${k === "tennis" ? sportPicker(T, false, !sportsOpen) : ""}`).join("")}</div>
     <div class="group" style="margin-top:28px"><div class="row"><span class="lbl">${T.remember}</span>
       <button type="button" class="switch" role="switch" id="kind-remember" aria-checked="${!!P.rememberKind}" aria-label="${T.remember}"></button></div></div>
     <p class="foot">${T.rememberNote} ${T.kindNote}</p>`;
 }
-function sportPicker(T, inSettings) {
-  return `<div class="sports${inSettings ? " in-set" : ""}">${inSettings ? "" : `<div class="sports-ask">${T.sportAsk}</div>`}
+const CHEV_DOWN = '<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
+function sportPicker(T, inSettings, hidden) {
+  return `<div class="sports${inSettings ? " in-set" : ""}"${inSettings ? "" : ` id="kind-sports"${hidden ? " hidden" : ""}`}>${inSettings ? "" : `<div class="sports-ask">${T.sportAsk}</div>`}
     <div class="sport-grid">${Object.keys(SPORTS).map(k => `<button type="button" class="sport" data-sport="${k}" aria-pressed="${!isSplit() && sport() === k}"><span class="sic">${KIND_ICON[k]}</span>${sportName(k)}</button>`).join("")}</div></div>`;
 }
 // Picking a sport keeps the entries; untouched starting cost rows switch to that sport's rows.
@@ -1284,7 +1290,13 @@ $("content").addEventListener("click", e => {
   const d = b.dataset, T = L();
   if (claimClick(b, T)) return;
   if (d.offer) { setMode(d.offer); delete P.offerGuided; back = firstTab(); }
-  else if (d.sport) { if (isSplit()) setKind("tennis"); setSport(d.sport); }
+  else if (d.sport) {
+    // On the start screen a sport tile picks the sport and opens the bill; in Settings it only switches the sport.
+    const onStart = tab === "kind", same = P.kind === "tennis" && back !== "kind";
+    if (isSplit()) setKind("tennis"); setSport(d.sport);
+    if (onStart) { delete P.offerGuided; sportsOpen = false; tab = same ? back : back = firstTab(); }
+  }
+  else if (d.kind === "tennis" && tab === "kind") sportsOpen = !sportsOpen;
   else if (d.kind) { delete P.offerGuided; const same = P.kind === d.kind && back !== "kind"; setKind(d.kind); tab = same ? back : back = firstTab(); }
   else if (b.id === "kind-remember") P.rememberKind = !P.rememberKind;
   else if (d.pref === "kind") { setKind(d.v); back = firstTab(); }
@@ -1345,7 +1357,7 @@ $("content").addEventListener("touchend", e => {
   const c = $("content"); c.classList.remove("slide-l", "slide-r"); void c.offsetWidth; c.classList.add(dx < 0 ? "slide-l" : "slide-r");
 }, { passive: true });
 $("progress").addEventListener("click", goStep);
-$("kindsw").onclick = () => { if (tab === "kind") tab = back; else { if (tab !== "setelan") back = tab; tab = "kind"; } render(); };
+$("kindsw").onclick = () => { if (tab === "kind") tab = back; else { if (tab !== "setelan") back = tab; tab = "kind"; sportsOpen = false; } render(); };
 $("gear").onclick = () => { if (tab === "setelan") tab = back; else { back = tab; tab = "setelan"; } render(); };
 $("summary").onclick = () => { tab = "bill"; render(); };
 $("content").addEventListener("click", e => {
