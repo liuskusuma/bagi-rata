@@ -127,6 +127,11 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; bo
 .stepper span { min-width: 54px; text-align: center; font-variant-numeric: tabular-nums; font-size: 15px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 16px 12px; position: relative; }
 .chips::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; border-top: 0.5px solid var(--sep); }
+.h-pay { display: flex; align-items: center; gap: 8px; margin-left: 10px; flex: 0 0 auto; }
+.h-pay .chip { white-space: nowrap; font-size: 13px; padding: 6px 10px; }
+.h-pay .chip[aria-pressed="true"], [data-skin] .h-pay .chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); box-shadow: none; }
+.chip.tagih, [data-skin] .chip.tagih { background: #25d366; color: #06301a; font-weight: 700; box-shadow: none; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+.chip.tagih svg { width: 15px; height: 15px; fill: currentColor; }
 .chip { font-size: 14px; padding: 6px 12px; border-radius: 99px; background: color-mix(in srgb, var(--muted) 16%, transparent); color: var(--fg); }
 .chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
 .switch { margin-left: auto; width: 51px; height: 31px; border-radius: 99px; background: color-mix(in srgb, var(--muted) 35%, transparent); position: relative; flex: 0 0 auto; transition: background .2s; }
@@ -1120,10 +1125,14 @@ const HOUSE_STR = {
     hNeedMembers: "Belum ada penghuni. Tambahkan dulu di halaman Kontrakan.", hNeedCollector: "Pilih dulu siapa yang bayar ke pemilik di halaman Kontrakan.",
     hInto: n => `Masuk ke ${n}`, hBilling: n => `Ditagih ${n} orang`, hOwn: "Bagian sendiri, tidak perlu transfer", hYou: "yang bayar",
     hShare: "Bagian", hPaidBills: n => `Sudah bayar ${n}`, hCarry: m => `Sisa ${m} belum dibayar`, hRefund: n => `${n} transfer ke orang ini`,
-    hPaidTag: "Lunas", hMarkPaid: "Tandai lunas", hPaidNote: "Ketuk Tandai lunas kalau sudah transfer. Yang belum lunas terbawa ke bulan berikutnya.",
+    hPaidTag: "Lunas", hMarkPaid: "Tandai lunas", hPaidNote: "Ketuk Lunas? kalau sudah transfer, atau Tagih untuk mengingatkan lewat WhatsApp. Yang belum lunas terbawa ke bulan berikutnya.",
     hWaMsg: "Pesan WhatsApp", hDueLine: d => `Jatuh tempo: ${d}`, hCarryShort: m => `+ sisa ${m}`, hDaysShort: n => `${n} hari`, hGets: (n, a) => `${n} transfer ${a}`,
     hMonths: "Bulan", hOpenMonth: "Buka", hNextMonth: m => `+ Buat tagihan ${m}`, hHistNote: "Ketuk satu bulan untuk membuka tagihannya. Bulan baru otomatis menyalin tagihan bulan sebelumnya.",
     hPaidCount: (a, b) => `${a} dari ${b} lunas`, hDelHouse: "Hapus kontrakan ini", hDelConfirm: n => `Hapus kontrakan "${n}" beserta semua bulannya?`, hDelBill: "Hapus tagihan",
+    hWa: "Nomor WhatsApp (opsional)", hWaNote: "Kalau diisi, tombol Tagih langsung membuka chat orang itu. Kalau kosong, kamu pilih kontaknya dulu di WhatsApp.", hTagih: "Tagih", hPaidQ: "Lunas?",
+    hRemTitle: "Pengingat di HP kamu", hRem: "Ingatkan aku tiap bulan", hRemSub: d => `Tgl 1: buat tagihan · Tgl ${d}: cek yang belum lunas`, hRemBtn: "+ Kalender", hRemNote: "Sekali tekan, kalender HP mengingatkan tiap bulan. Gratis, tanpa server.",
+    hEvMake: n => `${n}: buat tagihan`, hEvCheck: n => `${n}: cek yang belum lunas`, hEvNote: n => `Buka Bagi Rata > Kontrakan & Tagihan > ${n}`,
+    hPrivate: (who, house, mon, amt, parts, paid, carry, due, bank) => `Halo ${who}, tagihan ${house} ${mon} kamu ${amt}${parts ? ` (${parts})` : ""}.${paid ? ` Sudah dipotong ${paid} yang kamu bayar.` : ""}${carry ? ` Termasuk sisa ${carry}.` : ""}${due ? `\nJatuh tempo ${due}.` : ""}${bank ? `\nTransfer ke ${bank}.` : ""}\nMakasih! 🙏`,
     perPlayer: "Per orang", hSamples: [["Sewa", "room"], ["Listrik", "days"], ["Wifi", "equal"], ["Air", "equal"]], hNew: "Kontrakan baru", hWhich: "Kontrakan yang mana?", hPeople: n => `${n} orang`
   },
   en: {
@@ -1141,10 +1150,14 @@ const HOUSE_STR = {
     hNeedMembers: "No housemates yet. Add them on the Place page first.", hNeedCollector: "First choose who pays the landlord on the Place page.",
     hInto: n => `Goes to ${n}`, hBilling: n => `Billing ${n} people`, hOwn: "Own share, no transfer needed", hYou: "pays landlord",
     hShare: "Share", hPaidBills: n => `Already paid ${n}`, hCarry: m => `Left from ${m}`, hRefund: n => `${n} transfers to this person`,
-    hPaidTag: "Paid", hMarkPaid: "Mark paid", hPaidNote: "Tap Mark paid once someone has transferred. Anything unpaid carries over to next month.",
+    hPaidTag: "Paid", hMarkPaid: "Mark paid", hPaidNote: "Tap Paid? once someone has transferred, or Remind to nudge them on WhatsApp. Anything unpaid carries over to next month.",
     hWaMsg: "WhatsApp message", hDueLine: d => `Due: ${d}`, hCarryShort: m => `+ ${m} left`, hDaysShort: n => `${n} days`, hGets: (n, a) => `${n} transfers ${a}`,
     hMonths: "Months", hOpenMonth: "Open", hNextMonth: m => `+ Start ${m} bills`, hHistNote: "Tap a month to open its bills. A new month copies the bills of the month before.",
     hPaidCount: (a, b) => `${a} of ${b} paid`, hDelHouse: "Delete this place", hDelConfirm: n => `Delete "${n}" and all its months?`, hDelBill: "Delete bill",
+    hWa: "WhatsApp number (optional)", hWaNote: "If filled in, Remind opens that person's chat directly. If empty, you pick the contact in WhatsApp first.", hTagih: "Remind", hPaidQ: "Paid?",
+    hRemTitle: "Reminders on your phone", hRem: "Remind me every month", hRemSub: d => `Day 1: make the bills · Day ${d}: check who hasn't paid`, hRemBtn: "+ Calendar", hRemNote: "One tap and your phone calendar reminds you every month. Free, no server.",
+    hEvMake: n => `${n}: make the bills`, hEvCheck: n => `${n}: check who hasn't paid`, hEvNote: n => `Open Bagi Rata > Rent & Bills > ${n}`,
+    hPrivate: (who, house, mon, amt, parts, paid, carry, due, bank) => `Hi ${who}, your ${house} bill for ${mon} is ${amt}${parts ? ` (${parts})` : ""}.${paid ? ` ${paid} you already paid is taken off.` : ""}${carry ? ` Includes ${carry} left over.` : ""}${due ? `\nDue ${due}.` : ""}${bank ? `\nPlease transfer to ${bank}.` : ""}\nThanks! 🙏`,
     perPlayer: "Per person", hSamples: [["Rent", "room"], ["Power", "days"], ["Wifi", "equal"], ["Water", "equal"]], hNew: "New place", hWhich: "Which place?", hPeople: n => `${n} ${n === 1 ? "person" : "people"}`
   }
 };
@@ -1226,6 +1239,35 @@ function houseMessage(h, res) {
   if (bank) lines.push("", bank);
   return lines.join("\n");
 }
+const WA_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-1.7-.1-.4-.1-.9-.3-1.5-.6-2.6-1.1-4.3-3.8-4.4-4-.1-.2-1.1-1.4-1.1-2.7s.7-1.9.9-2.2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.2z"/></svg>';
+// Indonesian numbers: 0812… and +62 812… both become 62812… for wa.me. Empty: WhatsApp asks for the contact.
+const waNum = v => { let d = String(v || "").replace(/\D/g, ""); if (d.startsWith("0")) d = "62" + d.slice(1); return d.length >= 8 ? d : ""; };
+const waLink = (num, text) => `https://wa.me/${waNum(num)}?text=${encodeURIComponent(text)}`;
+// A personal reminder for one housemate: amount, what it is made of, due date and the bank account.
+function houseNudge(h, res, r) {
+  const T = L(), [y, mo] = res.k.split("-").map(Number), due = Math.min(+h.due || 0, monthDays(res.k));
+  const parts = r.parts.map(x => `${(x.name || T.hBill).trim()} ${rb(hRound(h, x.v))}`).join(", ");
+  const bank = [h.bankName, h.bankNo, h.bankHolder ? "a/n " + h.bankHolder : ""].map(x => (x || "").trim()).filter(Boolean).join(" ");
+  return T.hPrivate((r.p.name || "").trim(), hName(h), monthName(res.k), rb(r.owe), parts, r.paid ? rb(r.paid) : "", r.carry ? `${monthName(res.prevK, true)} ${rb(r.carry)}` : "", due ? `${due} ${T.months[mo - 1].slice(0, 3)}` : "", bank);
+}
+// The "check who hasn't paid" reminder lands two days before the due day.
+const remindDay = h => Math.max(2, Math.min(28, (+h.due || 5) - 2));
+// Two monthly all-day events with a 9:00 alert, as a calendar file the phone offers to add.
+function houseIcs(h) {
+  const T = L(), n = hName(h), now = new Date(), next = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+  const ymd = d => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
+  const esc2 = t => String(t).replace(/[\\;,]/g, m => "\\" + m);
+  const ev = (day, title) => { const d = new Date(next.getFullYear(), next.getMonth(), day), e = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
+    return ["BEGIN:VEVENT", `UID:${h.id}-${day}-${ymd(now)}@bagirata`, `DTSTAMP:${ymd(now)}T000000Z`, `DTSTART;VALUE=DATE:${ymd(d)}`, `DTEND;VALUE=DATE:${ymd(e)}`,
+      `RRULE:FREQ=MONTHLY;BYMONTHDAY=${day}`, `SUMMARY:${esc2(title)}`, `DESCRIPTION:${esc2(T.hEvNote(n))}`,
+      "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${esc2(title)}`, "TRIGGER;RELATED=START:PT9H", "END:VALARM", "END:VEVENT"]; };
+  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Bagi Rata//ID", "CALSCALE:GREGORIAN", ...ev(1, T.hEvMake(n)), ...ev(remindDay(h), T.hEvCheck(n)), "END:VCALENDAR"].join("\r\n");
+}
+function addToCalendar(h) {
+  const url = URL.createObjectURL(new Blob([houseIcs(h)], { type: "text/calendar;charset=utf-8" }));
+  const a = document.createElement("a"); a.href = url; a.download = `bagi-rata-${(hName(h).replace(/[^\w-]+/g, "-").toLowerCase() || "kontrakan")}.ics`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
 const hAttr = (k, id) => `data-h="${k}"${id ? ` data-hid="${id}"` : ""}`;
 function viewHome(T) {
   const h = HS(), m = HM();
@@ -1240,6 +1282,9 @@ function viewHome(T) {
       <div class="row"><button type="button" class="addrow" id="h-add-member">${T.hAddMember}</button></div>
     </div>
     <p class="foot">${T.hWeightNote}</p>
+    ${h.members.length ? `<div class="group-title">${T.hWa}</div>
+    <div class="group">${h.members.map(p => `<div class="row"><label>${pname(p)}</label><input type="tel" inputmode="tel" aria-label="${T.hWa} ${esc(p.name)}" ${hAttr("mwa", p.id)} value="${esc(p.wa || "")}" placeholder="08…"></div>`).join("")}</div>
+    <p class="foot">${T.hWaNote}</p>` : ""}
     <div class="group-title">${T.hPayment}</div>
     <div class="group">
       <div class="row"><label for="h-payer">${T.hCollector}</label><select id="h-payer" ${hAttr("payer")}><option value="">${T.hNone}</option>${h.members.map(p => `<option value="${p.id}"${p.id === h.payer ? " selected" : ""}>${pname(p)}</option>`).join("")}</select></div>
@@ -1292,10 +1337,14 @@ function viewHRes(T) {
       ${res.rows.map(r => `<div class="row person-wrap"><button type="button" class="row person" data-open="${r.p.id}" aria-expanded="${open === r.p.id}" style="flex:1 1 auto;padding:0;min-height:0">
           <span class="name">${pname(r.p)}${r.p.id === res.col ? `<span class="tag">${T.hYou}</span>` : ""}</span>
           <span class="amt">${r.p.id === res.col ? rb(hRound(h, r.share)) : r.owe >= 0 ? rb(r.owe) : "−" + rb(-r.owe)}</span><span class="chev">›</span></button>
-          ${r.p.id === res.col ? "" : `<button type="button" class="chip" data-h-paid="${r.p.id}" aria-pressed="${!!res.m.paid[r.p.id]}" style="margin-left:10px;white-space:nowrap;font-size:13px;padding:6px 10px">${res.m.paid[r.p.id] ? "✓ " + T.hPaidTag : T.hMarkPaid}</button>`}</div>
+          ${r.p.id === res.col ? "" : `<span class="h-pay"><button type="button" class="chip" data-h-paid="${r.p.id}" aria-pressed="${!!res.m.paid[r.p.id]}">${res.m.paid[r.p.id] ? "✓ " + T.hPaidTag : T.hPaidQ}</button>${!res.m.paid[r.p.id] && r.owe > 0 ? `<a class="chip tagih" data-h-tagih="${r.p.id}" href="${waLink(r.p.wa, houseNudge(h, res, r))}" target="_blank" rel="noopener">${WA_ICON}${T.hTagih}</a>` : ""}</span>`}</div>
         ${open === r.p.id ? `<div class="explain">${explain(r)}</div>` : ""}`).join("")}
     </div>
     <p class="foot">${T.tapName} ${T.hPaidNote}</p>
+    <div class="group-title">${T.hRemTitle}</div>
+    <div class="group"><div class="row" style="gap:12px"><span class="lbl" style="flex:1 1 auto">${T.hRem}<small style="display:block;color:var(--muted);font-weight:500;font-size:13px">${T.hRemSub(remindDay(h))}</small></span>
+      <button type="button" class="chip" id="h-cal" style="white-space:nowrap;font-size:13px;padding:6px 12px;background:var(--accent);color:var(--accent-ink);font-weight:700;box-shadow:none">${T.hRemBtn}</button></div></div>
+    <p class="foot">${T.hRemNote}</p>
     <div class="group-title">${T.rounding}</div>
     <div class="group"><div class="row">${seg('data-h-round', h.round, [["0", T.rNone], ["near1000", T.rNear]])}</div></div>
     <div class="group-title">${T.hWaMsg}</div>
@@ -1324,6 +1373,7 @@ function houseEdit(e) {
   const h = HS(), m = HM(), id = el.dataset.hid, b = id && m.bills.find(x => x.id === id);
   if (k === "name") h.name = el.value;
   else if (k === "mname") { const p = h.members.find(x => x.id === id); if (p) p.name = el.value; }
+  else if (k === "mwa") { const p = h.members.find(x => x.id === id); if (p) p.wa = el.value; }
   else if (k === "payer") h.payer = el.value;
   else if (k === "due") h.due = Math.max(0, Math.min(31, num(el.value)));
   else if (["bankName", "bankNo", "bankHolder"].includes(k)) h[k] = el.value;
@@ -1349,6 +1399,7 @@ function houseClick(b) {
   else if (d.hPaid) m.paid[d.hPaid] = !m.paid[d.hPaid];
   else if (d.hRound !== undefined) h.round = d.v;
   else if (d.hMonth) { h.month = d.hMonth; ensureMonth(h, h.month); tab = "hbills"; open = null; }
+  else if (b.id === "h-cal") { addToCalendar(h); return "done"; }
   else if (b.id === "h-copy") {
     const text = houseMessage(h, houseCalc(h, h.month));
     const fallback = () => { const r = document.createRange(); r.selectNodeContents($("content").querySelector(".bubble")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast(T.selectFallback); };
