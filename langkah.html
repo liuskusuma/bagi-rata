@@ -198,6 +198,10 @@ a.addrow { display: block; text-decoration: none; }
 .sheet .btns { grid-template-columns: 1fr 2fr; }
 .pages { display: flex; gap: 12px; overflow-x: auto; padding: 12px 2px 6px; }
 .page { flex: 0 0 92px; position: relative; display: grid; gap: 8px; align-content: start; }
+.page.lift { z-index: 2; transition: none; }
+.page.lift img { transform: scale(1.06) rotate(-3deg); box-shadow: 0 14px 26px rgba(0,0,0,.55); outline: 2px solid var(--accent); }
+.page.shift { transition: transform .15s; }
+.page img { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: none; transition: transform .15s; }
 .page img { width: 92px; height: 124px; object-fit: cover; object-position: top; border-radius: 10px; display: block; box-shadow: 0 4px 12px rgba(0,0,0,.35); }
 .pnum { position: absolute; left: 6px; top: 6px; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font: 800 13px/24px var(--f-display); text-align: center; }
 .pdel { position: absolute; right: -6px; top: -6px; width: 26px; height: 26px; border-radius: 50%; background: var(--fg); color: var(--cell); font-size: 13px; font-weight: 700; display: grid; place-items: center; box-shadow: 0 2px 6px rgba(0,0,0,.4); }
@@ -464,7 +468,7 @@ const STR = {
     scanTitle: "Hasil baca bill", scanCheck: "Cek jumlah, nama, dan harga (harga = total baris), lalu hapus centang yang bukan makanan. Setelah ditambahkan, tinggal pilih siapa yang pesan.",
     scanNone: "Tidak ada makanan yang terbaca. Coba foto lebih dekat, lurus, dan terang, atau isi manual.", scanFail: "Gagal membaca foto. Pemakaian pertama butuh internet untuk mengunduh pembaca.",
     scanAdd: n => `Tambahkan ${n} makanan`, qty: "Jumlah", scanCount: (n, q) => `Bill menulis ${n} porsi, terbaca ${q}. Cek kolom jumlah.`, scanTotal: t => `Total terbaca ${t}.`, scanMatch: t => `Total terbaca ${t}, cocok dengan subtotal bill.`, scanDiff: (t, b) => `Total terbaca ${t}, beda dengan subtotal bill ${b}. Cek harga yang salah baca.`, cancel: "Batal", retry: "Foto ulang",
-    pagesTitle: "Foto bill", pagesNote1: "Bill panjang? Foto bertahap dari atas ke bawah. Semua foto dibaca sekaligus sebagai satu bill.", pagesNoteN: n => `${n} foto, dibaca dari 1 (atas bill) sampai ${n} (bawah). Pakai panah untuk mengubah urutan.`,
+    pagesTitle: "Foto bill", pagesNote1: "Bill panjang? Foto bertahap dari atas ke bawah. Semua foto dibaca sekaligus sebagai satu bill.", pagesNoteN: n => `${n} foto, dibaca dari 1 (atas bill) sampai ${n} (bawah). Tahan lalu seret foto, atau pakai panah, untuk mengubah urutan.`,
     pageNext: "Foto lanjutan", pageTip: n => `Mulai foto berikutnya dari baris terakhir foto ${n} ini, supaya tidak ada yang terlewat:`, pageEnd: n => `UJUNG FOTO ${n}`, pagesMax: n => `Bisa pilih beberapa foto atau screenshot sekaligus. Maksimal ${n} foto per bill.`,
     pagesDup: "Baris yang ada di dua foto hanya dihitung sekali. Total, service, dan pajak diambil dari foto terakhir.", pagesAi: n => `${n} foto dihitung 1 jatah AI.`, readPages: n => n > 1 ? `Baca ${n} foto` : "Baca bill",
     pageLabel: n => `Foto ${n}`, pageDup: n => `Juga ada di foto ${n} · tidak dihitung dua kali`, pageLeft: "Geser ke kiri", pageRight: "Geser ke kanan", pageDel: "Hapus foto", addPage: "+ Foto lagi",
@@ -520,7 +524,7 @@ const STR = {
     scanTitle: "What the bill says", scanCheck: "Check quantity, name and price (price = line total) and untick anything that is not food. Then just pick who ordered each one.",
     scanNone: "No food items could be read. Try a closer, straighter, brighter photo, or add them by hand.", scanFail: "Could not read the photo. The first use needs internet to download the reader.",
     scanAdd: n => `Add ${n} items`, qty: "Quantity", scanCount: (n, q) => `The bill lists ${n} items, ${q} were read. Check the quantities.`, scanTotal: t => `Total read ${t}.`, scanMatch: t => `Total read ${t}, matches the bill subtotal.`, scanDiff: (t, b) => `Total read ${t}, differs from the bill subtotal ${b}. Check for a misread price.`, cancel: "Cancel", retry: "Retake",
-    pagesTitle: "Bill photos", pagesNote1: "Long bill? Take it in parts, from top to bottom. All photos are read together as one bill.", pagesNoteN: n => `${n} photos, read from 1 (top of the bill) to ${n} (bottom). Use the arrows to fix the order.`,
+    pagesTitle: "Bill photos", pagesNote1: "Long bill? Take it in parts, from top to bottom. All photos are read together as one bill.", pagesNoteN: n => `${n} photos, read from 1 (top of the bill) to ${n} (bottom). Hold and drag a photo, or use the arrows, to fix the order.`,
     pageNext: "Next photo", pageTip: n => `Start the next photo with these last lines of photo ${n} at the top, so nothing in between is missed:`, pageEnd: n => `END OF PHOTO ${n}`, pagesMax: n => `You can pick several photos or screenshots at once. Up to ${n} photos per bill.`,
     pagesDup: "A line that appears on two photos is counted once. Totals, service and tax are taken from the last photo.", pagesAi: n => `All ${n} photos count as 1 AI read.`, readPages: n => n > 1 ? `Read ${n} photos` : "Read bill",
     pageLabel: n => `Photo ${n}`, pageDup: n => `Also on photo ${n} · not counted twice`, pageLeft: "Move left", pageRight: "Move right", pageDel: "Remove photo", addPage: "+ Another photo",
@@ -2283,11 +2287,50 @@ async function addPages(files) {
   }
   showPages();
 }
+// Hold a photo for a moment, then drag it left or right; the others make room and it drops in place.
+let drag = null;
+const PAGE_STEP = 104; // tile width + gap
+$("sheet").addEventListener("pointerdown", e => {
+  const img = e.target.closest("img[data-drag]");
+  if (!img || pages.length < 2) return;
+  const row = img.closest(".pages"), box = $("sheet-body");
+  const d = { i: +img.dataset.drag, x: e.clientX, y: e.clientY, id: e.pointerId, tile: img.parentElement, on: false, pan: false, to: +img.dataset.drag, row, box, sl: row.scrollLeft, st: box.scrollTop };
+  try { img.setPointerCapture(e.pointerId); } catch (er) {}
+  d.timer = setTimeout(() => { d.on = true; d.tile.classList.add("lift"); if (navigator.vibrate) navigator.vibrate(10); }, 300);
+  drag = d;
+});
+$("sheet").addEventListener("pointermove", e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const dx = e.clientX - drag.x;
+  // Moving before the hold time is a normal swipe: the photos are touch-only targets, so scroll by hand.
+  if (!drag.on) {
+    const dy = e.clientY - drag.y;
+    if (!drag.pan && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) { drag.pan = true; clearTimeout(drag.timer); }
+    if (drag.pan) { drag.row.scrollLeft = drag.sl - dx; drag.box.scrollTop = drag.st - dy; }
+    return;
+  }
+  drag.to = Math.max(0, Math.min(pages.length - 1, drag.i + Math.round(dx / PAGE_STEP)));
+  drag.tile.style.transform = `translateX(${dx}px)`;
+  $("sheet-body").querySelectorAll(".page").forEach((t, j) => {
+    if (j === drag.i) return;
+    const shift = drag.to > drag.i && j > drag.i && j <= drag.to ? -PAGE_STEP : drag.to < drag.i && j < drag.i && j >= drag.to ? PAGE_STEP : 0;
+    t.classList.add("shift"); t.style.transform = shift ? `translateX(${shift}px)` : "";
+  });
+});
+const dragEnd = e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const d = drag; drag = null; clearTimeout(d.timer);
+  if (!d.on) return;
+  const [pg] = pages.splice(d.i, 1); pages.splice(d.to, 0, pg); showPages();
+};
+$("sheet").addEventListener("pointerup", dragEnd);
+$("sheet").addEventListener("pointercancel", dragEnd);
+$("sheet").addEventListener("contextmenu", e => { if (e.target.closest("img[data-drag]")) e.preventDefault(); });
 function showPages() {
   const T = L(), n = pages.length, last = pages[n - 1];
   if (!n) return sheet("");
   sheet(`<h3>${T.pagesTitle}</h3><p class="muted">${n > 1 ? T.pagesNoteN(n) : T.pagesNote1}</p>
-    <div class="pages">${pages.map((p, i) => `<div class="page"><img src="${p.url}" alt="${T.pageLabel(i + 1)}"><span class="pnum">${i + 1}</span><button type="button" class="pdel" data-sheet="pdel" data-pg="${i}" aria-label="${T.pageDel}">✕</button>
+    <div class="pages">${pages.map((p, i) => `<div class="page"><img src="${p.url}" alt="${T.pageLabel(i + 1)}" draggable="false" data-drag="${i}"><span class="pnum">${i + 1}</span><button type="button" class="pdel" data-sheet="pdel" data-pg="${i}" aria-label="${T.pageDel}">✕</button>
       ${n > 1 ? `<div class="pmove"><button type="button" data-sheet="pmove" data-pg="${i}" data-to="${i - 1}" aria-label="${T.pageLeft}"${i ? "" : " disabled"}>‹</button><button type="button" data-sheet="pmove" data-pg="${i}" data-to="${i + 1}" aria-label="${T.pageRight}"${i < n - 1 ? "" : " disabled"}>›</button></div>` : ""}</div>`).join("")}
       ${n < MAX_PAGES ? `<button type="button" class="padd" data-sheet="padd"><span><b>+</b>${T.pageNext}</span></button>` : ""}</div>
     ${n < MAX_PAGES && last.tail ? `<div class="ptip"><p>${T.pageTip(n)}</p><div class="ptail"><img src="${last.tail}" alt=""><span>${T.pageEnd(n)}</span></div></div>` : ""}

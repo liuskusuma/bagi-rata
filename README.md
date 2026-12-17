@@ -27,7 +27,7 @@ Hitungan semua olahraga sama (lapangan dibagi per jam per orang). Olahraga yang 
 
 ## Foto bill bersambung
 
-Bill panjang bisa difoto beberapa kali (maksimal 5 foto, dari atas ke bawah, atau pilih beberapa sekaligus dari Galeri). Sebelum dibaca, foto bisa diurutkan dengan panah ‹ › dan dihapus; di bawahnya tampil potongan ujung foto terakhir sebagai patokan awal foto berikutnya. Semua foto dikirim ke AI dalam satu permintaan dan dihitung 1 jatah AI. Baris yang ada di dua foto (bagian yang tumpang tindih) otomatis tidak dicentang. Subtotal, service, dan pajak diambil dari foto terakhir. Kalau AI tidak tersedia, pembaca di HP membaca tiap foto lalu mencari baris yang sama di ujung foto sebelumnya.
+Bill panjang bisa difoto beberapa kali (maksimal 5 foto, dari atas ke bawah, atau pilih beberapa sekaligus dari Galeri). Sebelum dibaca, foto bisa diurutkan (tahan lalu seret, atau panah ‹ ›) dan dihapus; di bawahnya tampil potongan ujung foto terakhir sebagai patokan awal foto berikutnya. Semua foto dikirim ke AI dalam satu permintaan dan dihitung 1 jatah AI. Baris yang ada di dua foto (bagian yang tumpang tindih) otomatis tidak dicentang. Subtotal, service, dan pajak diambil dari foto terakhir. Kalau AI tidak tersedia, pembaca di HP membaca tiap foto lalu mencari baris yang sama di ujung foto sebelumnya.
 
 ## Klaim lewat link
 
