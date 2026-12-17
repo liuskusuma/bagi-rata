@@ -14,6 +14,10 @@ If the worker is not set up or fails, the app falls back to the on-phone reader 
 4. Settings, Variables and Secrets: add a **Secret** named `ANTHROPIC_API_KEY` with the key from step 1.
 5. Put the worker URL (`https://bagi-rata-scan.<account>.workers.dev`) in `AI_URL` in the app.
 
+A long bill can come as several photos (`{ images: [{ image, mediaType }, ...] }`, up to 5) in one request.
+Each item then carries `page` (which photo) and `dup` (the same line again where two photos overlap), and the
+reply includes `pages`. Until the new `dist/worker.js` is pasted, the app sends the photos one at a time instead.
+
 ## Claim links (D1 database)
 
 The same worker also keeps food claim links (`/claim`, code in `src/claim.js`): the app saves a food bill,

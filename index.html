@@ -196,6 +196,27 @@ a.addrow { display: block; text-decoration: none; }
 .sheet .bar { height: 8px; border-radius: 99px; background: color-mix(in srgb, var(--muted) 25%, transparent); overflow: hidden; margin: 14px 0 6px; }
 .sheet .bar span { display: block; height: 100%; background: var(--accent); transition: width .25s; }
 .sheet .btns { grid-template-columns: 1fr 2fr; }
+.pages { display: flex; gap: 12px; overflow-x: auto; padding: 12px 2px 6px; }
+.page { flex: 0 0 92px; position: relative; display: grid; gap: 8px; align-content: start; }
+.page img { width: 92px; height: 124px; object-fit: cover; object-position: top; border-radius: 10px; display: block; box-shadow: 0 4px 12px rgba(0,0,0,.35); }
+.pnum { position: absolute; left: 6px; top: 6px; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font: 800 13px/24px var(--f-display); text-align: center; }
+.pdel { position: absolute; right: -6px; top: -6px; width: 26px; height: 26px; border-radius: 50%; background: var(--fg); color: var(--cell); font-size: 13px; font-weight: 700; display: grid; place-items: center; box-shadow: 0 2px 6px rgba(0,0,0,.4); }
+.pmove { display: flex; justify-content: space-between; }
+.pmove button { width: 40px; height: 30px; border-radius: 9px; background: color-mix(in srgb, var(--muted) 16%, transparent); color: var(--accent-text, var(--accent)); font-size: 17px; font-weight: 800; }
+.pmove button:disabled { opacity: .3; }
+.padd { flex: 0 0 92px; height: 124px; border-radius: 10px; border: 2px dashed color-mix(in srgb, var(--accent) 70%, transparent); color: var(--accent-text, var(--accent)); font-weight: 700; font-size: 13px; line-height: 1.3; display: grid; place-content: center; text-align: center; padding: 6px; }
+.padd b { display: block; font-size: 26px; line-height: 1; margin-bottom: 4px; }
+.ptip { border-radius: 14px; padding: 12px; margin: 10px 0 12px; background: color-mix(in srgb, var(--muted) 12%, transparent); font-size: 13.5px; line-height: 1.4; }
+.ptip p { margin: 0 0 8px; }
+.ptail { position: relative; margin-top: 14px; border-bottom: 2px dashed #d33; }
+.ptail img { display: block; width: 100%; border-radius: 8px 8px 0 0; }
+.ptail span { position: absolute; right: 8px; top: -10px; background: var(--accent); color: var(--accent-ink); font-size: 10.5px; font-weight: 800; padding: 3px 7px; border-radius: 99px; letter-spacing: .03em; }
+.sheet .pghead { display: flex; align-items: center; gap: 8px; margin: 14px 0 2px; font: 700 12px/1 var(--f-display); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.sheet .pghead::after { content: ""; flex: 1; height: 1px; background: var(--sep); }
+.sheet .row.sdup:not(:has(input:checked)) input:not([type="checkbox"]) { opacity: .5; }
+.sheet .row.sdup:not(:has(input:checked)) input.sname { text-decoration: line-through; }
+.sheet .dupnote { display: inline-block; margin: 0 0 6px 30px; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 99px; background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent-text, var(--accent)); }
+.sheet .more { display: block; margin: 0 0 8px; color: var(--accent-text, var(--accent)); font-weight: 700; font-size: 15px; padding: 6px 0; }
 .toast { position: absolute; left: 50%; bottom: 120px; transform: translateX(-50%); background: rgba(30,30,30,.92); color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 14px; }
 .stepbar { flex: 0 0 auto; display: flex; gap: 10px; padding: 10px 12px calc(10px + max(14px, env(safe-area-inset-bottom, 0px))); background: var(--cell); border-top: 0.5px solid var(--sep); }
 .stepbar button { border-radius: 12px; padding: 14px 16px; font-weight: 600; }
@@ -424,7 +445,7 @@ a.addrow { display: block; text-decoration: none; }
       <button class="summary" id="summary" type="button"></button>
       <nav class="stepbar" id="tabs"></nav>
       <div class="toast" id="toast" hidden></div>
-      <input type="file" id="bill-file" accept="image/*" hidden>
+      <input type="file" id="bill-file" accept="image/*" multiple hidden>
       <div class="sheet-wrap" id="sheet" hidden><div class="sheet" id="sheet-body" role="dialog" aria-modal="true"></div></div>
     </div>
   </div>
@@ -442,7 +463,12 @@ const STR = {
     hoursIf: "Jam main (kalau ada yang tidak full)", foodAsk: "Ada makanan yang dibagi?", svcTax: "Service & pajak", svc: "Service charge", tax: "Pajak (PB)", foodSub: "Subtotal makanan", foodTotal: "Total makanan", svcTaxNote: "Isi service charge dan pajak dalam Rupiah, persis seperti di bill (kosongkan kalau tidak ada). Keduanya dibagi ke tiap pesanan sesuai harganya, jadi totalnya sama dengan bill.", svcLine: (sv, tx) => [sv ? "service" : "", tx ? "pajak" : ""].filter(Boolean).join(" + "), scanSvc: x => `Pakai dari bill: ${x}`, pctOf: x => `≈ ${x}% dari subtotal`, scanFilled: "Diisi dari scan bill", scan: "Foto bill makanan", scanReading: "Membaca bill…", scanAi: "AI sedang membaca bill…", aiLeft: n => `Sisa jatah AI hari ini: ${n} bill.`, aiOut: n => `Jatah AI hari ini (${n} bill) sudah habis, jadi bill ini dibaca dengan pembaca biasa. Besok bisa pakai AI lagi.`, scanLoading: "Menyiapkan pembaca (sekali saja, sekitar 8 MB)…",
     scanTitle: "Hasil baca bill", scanCheck: "Cek jumlah, nama, dan harga (harga = total baris), lalu hapus centang yang bukan makanan. Setelah ditambahkan, tinggal pilih siapa yang pesan.",
     scanNone: "Tidak ada makanan yang terbaca. Coba foto lebih dekat, lurus, dan terang, atau isi manual.", scanFail: "Gagal membaca foto. Pemakaian pertama butuh internet untuk mengunduh pembaca.",
-    scanAdd: n => `Tambahkan ${n} makanan`, qty: "Jumlah", scanCount: (n, q) => `Bill menulis ${n} porsi, terbaca ${q}. Cek kolom jumlah.`, scanTotal: t => `Total terbaca ${t}.`, scanMatch: t => `Total terbaca ${t}, cocok dengan subtotal bill.`, scanDiff: (t, b) => `Total terbaca ${t}, beda dengan subtotal bill ${b}. Cek harga yang salah baca.`, cancel: "Batal", retry: "Foto ulang", foodSkip: "Tidak ada makanan? Langsung lanjut ke Tagihan.", needPlayers: "Belum ada pemain. Tambahkan dulu di langkah Pemain.",
+    scanAdd: n => `Tambahkan ${n} makanan`, qty: "Jumlah", scanCount: (n, q) => `Bill menulis ${n} porsi, terbaca ${q}. Cek kolom jumlah.`, scanTotal: t => `Total terbaca ${t}.`, scanMatch: t => `Total terbaca ${t}, cocok dengan subtotal bill.`, scanDiff: (t, b) => `Total terbaca ${t}, beda dengan subtotal bill ${b}. Cek harga yang salah baca.`, cancel: "Batal", retry: "Foto ulang",
+    pagesTitle: "Foto bill", pagesNote1: "Bill panjang? Foto bertahap dari atas ke bawah. Semua foto dibaca sekaligus sebagai satu bill.", pagesNoteN: n => `${n} foto, dibaca dari 1 (atas bill) sampai ${n} (bawah). Pakai panah untuk mengubah urutan.`,
+    pageNext: "Foto lanjutan", pageTip: n => `Mulai foto berikutnya dari baris terakhir foto ${n} ini, supaya tidak ada yang terlewat:`, pageEnd: n => `UJUNG FOTO ${n}`, pagesMax: n => `Bisa pilih beberapa foto atau screenshot sekaligus. Maksimal ${n} foto per bill.`,
+    pagesDup: "Baris yang ada di dua foto hanya dihitung sekali. Total, service, dan pajak diambil dari foto terakhir.", pagesAi: n => `${n} foto dihitung 1 jatah AI.`, readPages: n => n > 1 ? `Baca ${n} foto` : "Baca bill",
+    pageLabel: n => `Foto ${n}`, pageDup: n => `Juga ada di foto ${n} · tidak dihitung dua kali`, pageLeft: "Geser ke kiri", pageRight: "Geser ke kanan", pageDel: "Hapus foto", addPage: "+ Foto lagi",
+    scanJoined: n => `${n} foto digabung jadi satu bill. Baris yang ada di dua foto tidak dicentang supaya tidak dihitung dua kali. Centang lagi kalau memang dipesan dua kali.`, scanShort: x => `Kurang ${x} dari subtotal bill. Mungkin ada bagian bill yang belum difoto.`, foodSkip: "Tidak ada makanan? Langsung lanjut ke Tagihan.", needPlayers: "Belum ada pemain. Tambahkan dulu di langkah Pemain.",
     match: "Pertandingan", title: "Judul", vs: "Lawan", optional: "Opsional", timePlace: "Waktu dan tempat", date: "Tanggal", venue: "Tempat", court: "Lapangan",
     start: "Mulai", end: "Selesai", duration: h => `Durasi ${h} jam.`, courts: "Lapangan", length: "Durasi", addCourt: "+ Tambah lapangan", courtN: n => `Lapangan ${n}`,
     courtsNote: (ch, a, b) => `Total ${ch} jam lapangan, ${a}–${b}. Biaya "Per jam" dibagi menurut jam lapangan yang dipakai di tiap jam.`, courtHours: "jam lapangan", crt: "lap", payment: "Pembayaran", bankName: "Nama bank", bankNo: "No. rekening", bankHolder: "Atas nama", bank: "Rekening", payee: "Penerima", none: "Tidak ada",
@@ -493,7 +519,12 @@ const STR = {
     hoursIf: "Hours played (if someone left early)", foodAsk: "Any food to split?", svcTax: "Service & tax", svc: "Service charge", tax: "Tax (PB)", foodSub: "Food subtotal", foodTotal: "Food total", svcTaxNote: "Type the service charge and tax in Rupiah, exactly as printed on the bill (leave empty if none). Both are spread over the orders by price, so the total matches the bill.", svcLine: (sv, tx) => [sv ? "service" : "", tx ? "tax" : ""].filter(Boolean).join(" + "), scanSvc: x => `Use from the bill: ${x}`, pctOf: x => `≈ ${x}% of subtotal`, scanFilled: "Filled in from the bill scan", scan: "Photo of the food bill", scanReading: "Reading the bill…", scanAi: "AI is reading the bill…", aiLeft: n => `AI reads left today: ${n}.`, aiOut: n => `Today's AI limit (${n} bills) is used up, so this bill was read by the basic reader. AI is back tomorrow.`, scanLoading: "Getting the reader ready (first time only, about 8 MB)…",
     scanTitle: "What the bill says", scanCheck: "Check quantity, name and price (price = line total) and untick anything that is not food. Then just pick who ordered each one.",
     scanNone: "No food items could be read. Try a closer, straighter, brighter photo, or add them by hand.", scanFail: "Could not read the photo. The first use needs internet to download the reader.",
-    scanAdd: n => `Add ${n} items`, qty: "Quantity", scanCount: (n, q) => `The bill lists ${n} items, ${q} were read. Check the quantities.`, scanTotal: t => `Total read ${t}.`, scanMatch: t => `Total read ${t}, matches the bill subtotal.`, scanDiff: (t, b) => `Total read ${t}, differs from the bill subtotal ${b}. Check for a misread price.`, cancel: "Cancel", retry: "Retake", foodSkip: "No food? Go straight to the Bill.", needPlayers: "No players yet. Add them in the Players step first.",
+    scanAdd: n => `Add ${n} items`, qty: "Quantity", scanCount: (n, q) => `The bill lists ${n} items, ${q} were read. Check the quantities.`, scanTotal: t => `Total read ${t}.`, scanMatch: t => `Total read ${t}, matches the bill subtotal.`, scanDiff: (t, b) => `Total read ${t}, differs from the bill subtotal ${b}. Check for a misread price.`, cancel: "Cancel", retry: "Retake",
+    pagesTitle: "Bill photos", pagesNote1: "Long bill? Take it in parts, from top to bottom. All photos are read together as one bill.", pagesNoteN: n => `${n} photos, read from 1 (top of the bill) to ${n} (bottom). Use the arrows to fix the order.`,
+    pageNext: "Next photo", pageTip: n => `Start the next photo with these last lines of photo ${n} at the top, so nothing in between is missed:`, pageEnd: n => `END OF PHOTO ${n}`, pagesMax: n => `You can pick several photos or screenshots at once. Up to ${n} photos per bill.`,
+    pagesDup: "A line that appears on two photos is counted once. Totals, service and tax are taken from the last photo.", pagesAi: n => `All ${n} photos count as 1 AI read.`, readPages: n => n > 1 ? `Read ${n} photos` : "Read bill",
+    pageLabel: n => `Photo ${n}`, pageDup: n => `Also on photo ${n} · not counted twice`, pageLeft: "Move left", pageRight: "Move right", pageDel: "Remove photo", addPage: "+ Another photo",
+    scanJoined: n => `${n} photos joined into one bill. Lines that were on two photos are unticked so they are not counted twice. Tick one back if it really was ordered twice.`, scanShort: x => `${x} short of the bill subtotal. Part of the bill may not be in the photos yet.`, foodSkip: "No food? Go straight to the Bill.", needPlayers: "No players yet. Add them in the Players step first.",
     match: "Match", title: "Title", vs: "Opponent", optional: "Optional", timePlace: "Time and place", date: "Date", venue: "Venue", court: "Court",
     start: "Start", end: "End", duration: h => `Duration ${h} ${h === 1 ? "hour" : "hours"}.`, courts: "Courts", length: "Duration", addCourt: "+ Add court", courtN: n => `Court ${n}`,
     courtsNote: (ch, a, b) => `${ch} court hours in total, ${a}–${b}. "Per hour" costs follow how many courts are in use each hour.`, courtHours: "court hours", crt: "ct", payment: "Payment", bankName: "Bank", bankNo: "Account no.", bankHolder: "Account name", bank: "Bank account", payee: "Payee", none: "None",
@@ -1658,7 +1689,7 @@ $("content").addEventListener("click", e => {
   else if (b.id === "add-player") { S.players.push({ id: uid("p"), name: "" }); render(true); const ins = $("content").querySelectorAll('[data-col="players"]'); ins[ins.length - 1]?.focus(); return; }
   else if (b.id === "add-partial") { const free = S.players.find(p => !S.partial.some(q => q.player === p.id)); S.partial.push({ player: free.id, hours: Math.max(0, fullHours() - 1) }); }
   else if (b.id === "add-cost") S.costs.push({ id: uid("c"), name: T.newCost, amount: 0, split: "equal" });
-  else if (b.id === "scan-bill") { $("bill-file").value = ""; $("bill-file").click(); return; }
+  else if (b.id === "scan-bill") { clearPages(); $("bill-file").value = ""; $("bill-file").click(); return; }
   else if (b.id === "add-food") S.foodItems.push({ id: uid("f"), name: "", price: 0, mode: "each", who: [] });
   else if (b.id === "copy") {
     const text = buildMessage(compute());
@@ -2010,9 +2041,8 @@ const SVC = /serv|svc|\bs\.?c\b|layanan/i;
 const TAXRE = /pajak|tax|ppn|pb\s*[1il]?\b/i;
 // Service and tax amounts read from the bill, offered as one tick in the scan sheet.
 const scanSvcText = () => { const T = L(); return [scan.svc ? `${T.svc} ${rp(scan.svc)}` : "", scan.tax ? `${T.tax} ${rp(scan.tax)}` : ""].filter(Boolean).join(" + "); };
-async function prepImage(file, mode) {
-  const img = await createImageBitmap(file);
-  // Find the paper on a small copy: columns and rows whose average brightness is in the upper half.
+// The paper in a photo: the longest run of columns and rows whose average brightness is in the upper half.
+function paperBox(img) {
   const sw = 200, sh = Math.max(1, Math.round(img.height * sw / img.width)), sc = document.createElement("canvas");
   sc.width = sw; sc.height = sh; const sx = sc.getContext("2d"); sx.drawImage(img, 0, 0, sw, sh);
   const sp = sx.getImageData(0, 0, sw, sh).data, lumAt = i => sp[i] * .299 + sp[i + 1] * .587 + sp[i + 2] * .114;
@@ -2024,6 +2054,10 @@ async function prepImage(file, mode) {
   let [cx0, cx1] = run(cols), [cy0, cy1] = run(rows);
   if (cx1 - cx0 < sw * .3) [cx0, cx1] = [0, sw]; if (cy1 - cy0 < sh * .3) [cy0, cy1] = [0, sh];
   const fx = img.width / sw, fy = img.height / sh, X0 = cx0 * fx, Y0 = cy0 * fy, CW = (cx1 - cx0) * fx, CH = (cy1 - cy0) * fy;
+  return { X0, Y0, CW, CH };
+}
+async function prepImage(file, mode) {
+  const img = await createImageBitmap(file), { X0, Y0, CW, CH } = paperBox(img);
   const k = Math.min(3, 1800 / CW), W = Math.round(CW * k), H = Math.round(CH * k);
   const c = document.createElement("canvas"); c.width = W; c.height = H;
   const x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(img, X0, Y0, CW, CH, 0, 0, W, H);
@@ -2124,79 +2158,161 @@ async function photoData(file) {
   c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
   return c.toDataURL("image/jpeg", .85).split(",")[1];
 }
-async function readBillAi(file) {
+// The AI's answer, tidied. Lines carry the photo they were read from (page) and dup when the photos overlap.
+function aiParse(d, n) {
+  const items = d.items.filter(i => i && i.name && i.total > 0).map(i => ({ name: String(i.name).trim(), qty: Math.max(1, Math.round(+i.qty || 1)), total: Math.round(+i.total), page: Math.max(1, Math.min(n, Math.round(+i.page) || 1)), dup: n > 1 && i.dup === true }));
+  const extra = (d.extras || []).reduce((a, e) => a + (Math.round(+e.amount) || 0), 0) - (Math.round(+d.discount) || 0);
+  const svc = (d.extras || []).filter(e => SVC.test(e.label || "")).reduce((a, e) => a + (Math.round(+e.amount) || 0), 0);
+  const tax = (d.extras || []).filter(e => !SVC.test(e.label || "") && TAXRE.test(e.label || "")).reduce((a, e) => a + (Math.round(+e.amount) || 0), 0);
+  return { items, extra: Math.max(0, extra), svc, tax, subtotal: Math.round(+d.subtotal) || 0, count: Math.round(+d.count) || 0, ai: true };
+}
+async function readBillAi(files) {
   const T = L(); let pct = .05;
   sheetProgress(T.scanAi, pct);
   const tick = setInterval(() => sheetProgress(T.scanAi, pct = Math.min(.95, pct + (1 - pct) * .08)), 400);
+  const post = async (body, wait) => {
+    const ctl = new AbortController(), stop = setTimeout(() => ctl.abort(), wait);
+    try {
+      const res = await fetch(AI_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: ctl.signal });
+      if (res.status === 429) return { limit: true };
+      if (!res.ok) return { status: res.status };
+      const d = await res.json();
+      return Array.isArray(d.items) ? { d } : {};
+    } finally { clearTimeout(stop); }
+  };
   try {
-    const ctl = new AbortController(), stop = setTimeout(() => ctl.abort(), 45000);
-    const res = await fetch(AI_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ image: await photoData(file), mediaType: "image/jpeg" }), signal: ctl.signal });
-    clearTimeout(stop);
-    if (res.status === 429) return { limit: true };
-    if (!res.ok) return null;
-    const d = await res.json();
-    if (!Array.isArray(d.items)) return null;
-    const items = d.items.filter(i => i && i.name && i.total > 0).map(i => ({ name: String(i.name).trim(), qty: Math.max(1, Math.round(+i.qty || 1)), total: Math.round(+i.total) }));
-    const extra = (d.extras || []).reduce((a, e) => a + (Math.round(+e.amount) || 0), 0) - (Math.round(+d.discount) || 0);
-    const svc = (d.extras || []).filter(e => SVC.test(e.label || "")).reduce((a, e) => a + (Math.round(+e.amount) || 0), 0);
-    const tax = (d.extras || []).filter(e => !SVC.test(e.label || "") && TAXRE.test(e.label || "")).reduce((a, e) => a + (Math.round(+e.amount) || 0), 0);
-    return { items, extra: Math.max(0, extra), svc, tax, subtotal: Math.round(+d.subtotal) || 0, count: Math.round(+d.count) || 0, ai: true };
+    const imgs = [];
+    for (const f of files) imgs.push(await photoData(f));
+    if (imgs.length === 1) { const a = await post({ image: imgs[0], mediaType: "image/jpeg" }, 45000); return a.limit ? a : a.d ? aiParse(a.d, 1) : null; }
+    // All parts of a long bill go in one request, so the AI can join them where they overlap.
+    const a = await post({ images: imgs.map(image => ({ image, mediaType: "image/jpeg" })) }, 90000);
+    if (a.limit) return a;
+    if (a.d && a.d.pages === imgs.length) return aiParse(a.d, imgs.length);
+    // A server that still takes one photo at a time: read each photo, then join them here.
+    if (a.status !== 400 && !a.d) return null;
+    const parts = [];
+    for (const image of imgs) { const r = await post({ image, mediaType: "image/jpeg" }, 45000); if (r.limit) return r; if (!r.d) return null; parts.push(aiParse(r.d, 1)); }
+    return { ...joinPages(parts), ai: true };
   } catch (e) { return null; } finally { clearInterval(tick); }
 }
-async function readBill(file) {
-  const T = L();
+// Join photos read one by one. The last lines of a photo that come back as the first lines of the next
+// (same price and quantity, similar name) are the overlap: they are marked dup so they are counted once.
+// Subtotal, service and tax come from the last photo that shows them (usually the bottom of the bill).
+const normName = t => String(t).toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+// How alike two names are (0 to 1, shared letter pairs), so "KFRUPUK UDANG" still matches "KERUPUK UDANG".
+function nameLike(a, b) {
+  const x = normName(a), y = normName(b);
+  if (x === y) return 1;
+  const pairs = t => { const m = new Map(); for (let i = 0; i < t.length - 1; i++) m.set(t.slice(i, i + 2), (m.get(t.slice(i, i + 2)) || 0) + 1); return m; };
+  const px = pairs(x), py = pairs(y); let both = 0;
+  for (const [k, v] of px) both += Math.min(v, py.get(k) || 0);
+  return x.length + y.length > 2 ? 2 * both / (x.length + y.length - 2) : 0;
+}
+// Same line seen twice: same quantity, and the same price with a similar name, or (a misread price) a near-identical name.
+const sameLine = (a, b) => a.qty === b.qty && (a.total === b.total ? nameLike(a.name, b.name) >= .5 : nameLike(a.name, b.name) >= .85);
+function joinPages(parts) {
+  const items = [];
+  parts.forEach((p, i) => {
+    const prev = i ? parts[i - 1].items : [];
+    let k = 0;
+    for (let m = Math.min(prev.length, p.items.length, 6); m > 0 && !k; m--) if (p.items.slice(0, m).every((it, j) => sameLine(prev[prev.length - m + j], it))) k = m;
+    p.items.forEach((it, j) => items.push({ ...it, page: i + 1, dup: j < k }));
+  });
+  const last = f => { for (let i = parts.length - 1; i >= 0; i--) if (parts[i][f]) return parts[i][f]; return 0; };
+  return { items, extra: last("extra"), svc: last("svc"), tax: last("tax"), subtotal: last("subtotal"), count: last("count") };
+}
+async function readBill(files) {
+  const T = L(), n = files.length;
   let note = "";
   if (AI_URL && navigator.onLine !== false) {
     if (aiUsed() >= AI_LIMIT) note = T.aiOut(AI_LIMIT);
     else {
-      const r = await readBillAi(file);
+      const r = await readBillAi(files);
       if (r && r.limit) note = T.aiOut(AI_LIMIT);
-      else if (r && r.items.length) { aiCount(); scan = r; scan.note = T.aiLeft(AI_LIMIT - aiUsed()); scan.withExtra = scan.extra > 0; return showScan(); }
+      else if (r && r.items.length) { aiCount(); scan = r; scan.pages = n; scan.note = (n > 1 ? T.pagesAi(n) + " " : "") + T.aiLeft(AI_LIMIT - aiUsed()); scan.withExtra = scan.extra > 0; return showScan(); }
     }
   }
   try {
     sheetProgress(T.scanLoading, 0);
     await loadScript(OCR.lib);
+    let page = 0;
+    const reading = () => n > 1 ? `${T.scanReading} (${page + 1}/${n})` : T.scanReading;
     const worker = await Tesseract.createWorker(OCR.langs, 1, {
       workerPath: abs(OCR.worker), corePath: abs(OCR.core), langPath: abs(OCR.lang),
-      logger: m => { if (m.status === "recognizing text") sheetProgress(T.scanReading, m.progress); else if (/load|initializ/.test(m.status)) sheetProgress(T.scanLoading, m.progress * .9); }
+      logger: m => { if (m.status === "recognizing text") sheetProgress(reading(), m.progress); else if (/load|initializ/.test(m.status)) sheetProgress(T.scanLoading, m.progress * .9); }
     });
     await worker.setParameters({ tessedit_pageseg_mode: "6", preserve_interword_spaces: "1" });
     // Read the shadow-free (threshold) image first; if the items do not add up to the subtotal, also try the plain grey one.
     const off = r => Math.abs(r.items.reduce((a, i) => a + i.total, 0) - r.subtotal);
-    let best = null;
-    for (const mode of ["bin", "grey"]) {
-      const { data } = await worker.recognize(await prepImage(file, mode));
-      const r = parseBill(data.text);
-      if (!best || (r.subtotal && (!best.subtotal || off(r) < off(best))) || (!best.items.length && r.items.length)) best = r;
-      if (best.subtotal && off(best) === 0) break;
+    const parts = [];
+    for (page = 0; page < n; page++) {
+      let best = null;
+      for (const mode of ["bin", "grey"]) {
+        const { data } = await worker.recognize(await prepImage(files[page], mode));
+        const r = parseBill(data.text);
+        if (!best || (r.subtotal && (!best.subtotal || off(r) < off(best))) || (!best.items.length && r.items.length)) best = r;
+        if (best.subtotal && off(best) === 0) break;
+      }
+      parts.push(best);
     }
     await worker.terminate();
-    scan = best; scan.note = note;
+    scan = joinPages(parts); scan.pages = n; scan.note = note;
     scan.withExtra = scan.extra > 0;
     showScan();
   } catch (e) {
     sheet(`<h3>${T.scanTitle}</h3><p class="muted">${T.scanFail}</p><div class="btns"><button type="button" class="btn btn-copy" data-sheet="close">${T.cancel}</button><button type="button" class="btn btn-wa" data-sheet="retry">${T.retry}</button></div>`);
   }
 }
+// A long bill can be photographed in parts. Before reading, the photos are shown in order and can be
+// moved, removed or added to; the bottom strip of the last photo shows where the next one should start.
+const MAX_PAGES = 5;
+let pages = [];
+function clearPages() { pages.forEach(p => URL.revokeObjectURL(p.url)); pages = []; }
+async function pageTail(file) {
+  const img = await createImageBitmap(file), { X0, Y0, CW, CH } = paperBox(img), h = Math.min(CH * .16, CW * .3), k = Math.min(1, 600 / CW);
+  const c = document.createElement("canvas"); c.width = Math.round(CW * k); c.height = Math.round(h * k);
+  c.getContext("2d").drawImage(img, X0, Y0 + CH - h, CW, h, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", .8);
+}
+async function addPages(files) {
+  for (const file of files) {
+    if (pages.length >= MAX_PAGES) break;
+    const pg = { file, url: URL.createObjectURL(file), tail: "" };
+    pages.push(pg);
+    try { pg.tail = await pageTail(file); } catch (e) {}
+  }
+  showPages();
+}
+function showPages() {
+  const T = L(), n = pages.length, last = pages[n - 1];
+  if (!n) return sheet("");
+  sheet(`<h3>${T.pagesTitle}</h3><p class="muted">${n > 1 ? T.pagesNoteN(n) : T.pagesNote1}</p>
+    <div class="pages">${pages.map((p, i) => `<div class="page"><img src="${p.url}" alt="${T.pageLabel(i + 1)}"><span class="pnum">${i + 1}</span><button type="button" class="pdel" data-sheet="pdel" data-pg="${i}" aria-label="${T.pageDel}">✕</button>
+      ${n > 1 ? `<div class="pmove"><button type="button" data-sheet="pmove" data-pg="${i}" data-to="${i - 1}" aria-label="${T.pageLeft}"${i ? "" : " disabled"}>‹</button><button type="button" data-sheet="pmove" data-pg="${i}" data-to="${i + 1}" aria-label="${T.pageRight}"${i < n - 1 ? "" : " disabled"}>›</button></div>` : ""}</div>`).join("")}
+      ${n < MAX_PAGES ? `<button type="button" class="padd" data-sheet="padd"><span><b>+</b>${T.pageNext}</span></button>` : ""}</div>
+    ${n < MAX_PAGES && last.tail ? `<div class="ptip"><p>${T.pageTip(n)}</p><div class="ptail"><img src="${last.tail}" alt=""><span>${T.pageEnd(n)}</span></div></div>` : ""}
+    <p class="muted">${n > 1 ? T.pagesDup + (AI_URL && aiUsed() < AI_LIMIT ? " " + T.pagesAi(n) : "") : T.pagesMax(MAX_PAGES)}</p>
+    <div class="btns"><button type="button" class="btn btn-copy" data-sheet="close">${T.cancel}</button><button type="button" class="btn btn-wa" data-sheet="read">${T.readPages(n)}</button></div>`);
+}
 // "Total read Rp 520.200, matches the bill subtotal" (or how far off it is), so a misread price stands out.
 function scanSum() {
   const T = L(), body = $("sheet-body");
-  const total = scan.items.reduce((a, it, i) => { const on = body?.querySelector(`[data-si="${i}"]`), pr = body?.querySelector(`[data-sp="${i}"]`); return a + (on && !on.checked ? 0 : pr ? num(pr.value) : it.total); }, 0);
-  const qty = scan.items.reduce((a, it, i) => { const on = body?.querySelector(`[data-si="${i}"]`), q = body?.querySelector(`[data-sq="${i}"]`); return a + (on && !on.checked ? 0 : q ? num(q.value) || 1 : it.qty); }, 0);
-  const money = !scan.subtotal ? T.scanTotal(rp(total)) : total === scan.subtotal ? T.scanMatch(rp(total)) : T.scanDiff(rp(total), rp(scan.subtotal));
+  const total = scan.items.reduce((a, it, i) => { const on = body?.querySelector(`[data-si="${i}"]`), pr = body?.querySelector(`[data-sp="${i}"]`); return a + ((on ? !on.checked : it.dup) ? 0 : pr ? num(pr.value) : it.total); }, 0);
+  const qty = scan.items.reduce((a, it, i) => { const on = body?.querySelector(`[data-si="${i}"]`), q = body?.querySelector(`[data-sq="${i}"]`); return a + ((on ? !on.checked : it.dup) ? 0 : q ? num(q.value) || 1 : it.qty); }, 0);
+  const money = !scan.subtotal ? T.scanTotal(rp(total)) : total === scan.subtotal ? T.scanMatch(rp(total)) : total < scan.subtotal && pages.length ? T.scanDiff(rp(total), rp(scan.subtotal)) + " " + T.scanShort(rp(scan.subtotal - total)) : T.scanDiff(rp(total), rp(scan.subtotal));
   return money + (scan.count && qty !== scan.count ? " " + T.scanCount(scan.count, qty) : "");
 }
 function showScan() {
   const T = L();
   if (!scan.items.length) return sheet(`<h3>${T.scanTitle}</h3><p class="muted">${T.scanNone}</p><div class="btns"><button type="button" class="btn btn-copy" data-sheet="close">${T.cancel}</button><button type="button" class="btn btn-wa" data-sheet="retry">${T.retry}</button></div>`);
-  sheet(`<h3>${T.scanTitle}</h3><p class="muted">${T.scanCheck}</p>
-    ${scan.items.map((it, i) => `<div class="row"><input type="checkbox" data-si="${i}" checked aria-label="${esc(it.name)}">
+  const multi = scan.pages > 1, on = scan.items.filter(it => !it.dup).length;
+  sheet(`<h3>${T.scanTitle}</h3><p class="muted">${multi ? T.scanJoined(scan.pages) : T.scanCheck}</p>
+    ${scan.items.map((it, i) => `${multi && (!i || it.page !== scan.items[i - 1].page) ? `<div class="pghead">${T.pageLabel(it.page)}</div>` : ""}<div class="row${it.dup ? " sdup" : ""}"><input type="checkbox" data-si="${i}"${it.dup ? "" : " checked"} aria-label="${esc(it.name)}">
       <input class="sname" data-sn="${i}" value="${esc(it.name)}" aria-label="${T.foodName}">
-      <input class="sqty" inputmode="numeric" data-sq="${i}" value="${it.qty}" aria-label="${T.qty}"><span class="qty">×</span><input class="money sprice" inputmode="numeric" data-sp="${i}" value="${money(it.total)}" aria-label="${T.price}"></div>`).join("")}
-    <p class="muted" id="scan-sum" style="margin-top:10px">${scanSum()}</p>${scan.note ? `<p class="muted">${esc(scan.note)}</p>` : ""}
+      <input class="sqty" inputmode="numeric" data-sq="${i}" value="${it.qty}" aria-label="${T.qty}"><span class="qty">×</span><input class="money sprice" inputmode="numeric" data-sp="${i}" value="${money(it.total)}" aria-label="${T.price}"></div>${it.dup ? `<span class="dupnote">${T.pageDup(Math.max(1, it.page - 1))}</span>` : ""}`).join("")}
+    <p class="muted" id="scan-sum" style="margin-top:10px">${scanSum()}</p>${pages.length && pages.length < MAX_PAGES ? `<button type="button" class="more" data-sheet="more">${T.addPage}</button>` : ""}${scan.note ? `<p class="muted">${esc(scan.note)}</p>` : ""}
     ${scan.svc || scan.tax ? `<div class="row"><input type="checkbox" id="scan-svc" checked><label for="scan-svc" style="flex:1 1 auto;font-size:14px">${T.scanSvc(scanSvcText())}</label></div>` : ""}
-    <div class="btns"><button type="button" class="btn btn-copy" data-sheet="close">${T.cancel}</button><button type="button" class="btn btn-wa" data-sheet="add">${T.scanAdd(scan.items.length)}</button></div>`);
+    <div class="btns"><button type="button" class="btn btn-copy" data-sheet="close">${T.cancel}</button><button type="button" class="btn btn-wa" data-sheet="add"${on ? "" : " disabled"}>${T.scanAdd(on)}</button></div>`);
 }
 // Each line becomes one food item; "2× Es Teh 20.000" becomes Es Teh at 10.000 each, so two people can be ticked.
 function addScanned() {
@@ -2207,15 +2323,20 @@ function addScanned() {
   });
   if (body.querySelector("#scan-svc")?.checked) { S.foodSvcAmt = scan.svc || 0; S.foodTaxAmt = scan.tax || 0; S.foodScanned = true; }
   for (const it of keep) S.foodItems.push({ id: uid("f"), name: it.qty > 1 ? `${it.name} ×${it.qty}` : it.name, price: Math.round(it.total / it.qty), qty: it.qty, mode: "each", who: [] });
-  S.foodOn = true; scan = null; sheet(""); render(true);
+  S.foodOn = true; scan = null; clearPages(); sheet(""); render(true);
 }
-$("bill-file").addEventListener("change", e => { const f = e.target.files && e.target.files[0]; if (f) readBill(f); });
+$("bill-file").addEventListener("change", e => { const f = [...(e.target.files || [])]; if (f.length) addPages(f); });
 $("sheet").addEventListener("click", e => {
-  const b = e.target.closest("[data-sheet]");
-  if (!b) { if (e.target.id === "sheet" && scan) { scan = null; sheet(""); } return; }
-  if (b.dataset.sheet === "close") { scan = null; sheet(""); }
-  else if (b.dataset.sheet === "retry") { sheet(""); $("bill-file").value = ""; $("bill-file").click(); }
-  else if (b.dataset.sheet === "add") addScanned();
+  const b = e.target.closest("[data-sheet]"), act = b && b.dataset.sheet, i = b ? +b.dataset.pg : -1;
+  if (!b) { if (e.target.id === "sheet" && (scan || pages.length)) { scan = null; clearPages(); sheet(""); } return; }
+  if (act === "close") { scan = null; clearPages(); sheet(""); }
+  else if (act === "retry") { sheet(""); clearPages(); $("bill-file").value = ""; $("bill-file").click(); }
+  else if (act === "add") addScanned();
+  else if (act === "padd") { $("bill-file").value = ""; $("bill-file").click(); }
+  else if (act === "pdel") { URL.revokeObjectURL(pages[i].url); pages.splice(i, 1); showPages(); }
+  else if (act === "pmove") { const to = +b.dataset.to; [pages[i], pages[to]] = [pages[to], pages[i]]; showPages(); }
+  else if (act === "read") readBill(pages.map(p => p.file));
+  else if (act === "more") { scan = null; showPages(); }
 });
 // Ticking an item off updates the button count.
 $("sheet").addEventListener("input", e => { if (scan && (e.target.dataset.sp !== undefined || e.target.dataset.sq !== undefined) && $("scan-sum")) $("scan-sum").textContent = scanSum(); });
