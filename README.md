@@ -25,6 +25,10 @@ Saat aplikasi dibuka, pengguna memilih **Olahraga** (lapangan, jam main, bola at
 
 Hitungan semua olahraga sama (lapangan dibagi per jam per orang). Olahraga yang dipilih hanya mengubah ikon, contoh judul, dan baris biaya awal: Tenis (ballboy, bola baru), Padel (bola baru, sewa raket), Bulutangkis (kok), Pickleball (bola baru), Futsal (wasit, air minum), Lainnya (hanya lapangan). Baris biaya yang belum diisi ikut berganti saat olahraga diganti; yang sudah diisi tidak diubah. Kalau judul kosong, baris pertama pesan WA memakai nama olahraganya.
 
+## Foto bill bersambung
+
+Bill panjang bisa difoto beberapa kali (maksimal 5 foto, dari atas ke bawah, atau pilih beberapa sekaligus dari Galeri). Sebelum dibaca, foto bisa diurutkan (tahan lalu seret, atau panah ‹ ›) dan dihapus; di bawahnya tampil potongan ujung foto terakhir sebagai patokan awal foto berikutnya. Semua foto dikirim ke AI dalam satu permintaan dan dihitung 1 jatah AI. Baris yang ada di dua foto (bagian yang tumpang tindih) otomatis tidak dicentang. Subtotal, service, dan pajak diambil dari foto terakhir. Kalau AI tidak tersedia, pembaca di HP membaca tiap foto lalu mencari baris yang sama di ujung foto sebelumnya.
+
 ## Klaim lewat link
 
 Di halaman Makanan ada **Klaim lewat link**. Penagih membuat link dan mengirimnya ke grup WhatsApp. Teman membuka `k.html` (tanpa install), memilih nama, dan mencentang item "Per orang" yang dia pesan. Item "Dibagi" tetap diatur penagih. Klaim yang masuk otomatis mencentang nama di aplikasi penagih. Setelah tagihan dikirim ke WhatsApp, klaim ditutup dan teman bisa mengetuk "Saya sudah transfer" (boleh dengan screenshot). Penagih melihat statusnya di halaman Tagihan dan mengetuk Diterima.

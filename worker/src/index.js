@@ -17,9 +17,11 @@ const SCHEMA = {
         properties: {
           name: { type: "string", description: "Item name as printed, tidied (no codes, no qty prefix)" },
           qty: { type: "integer", description: "Number of portions on this line" },
-          total: { type: "integer", description: "Line total in rupiah (qty x unit price), whole number" }
+          total: { type: "integer", description: "Line total in rupiah (qty x unit price), whole number" },
+          page: { type: "integer", description: "Number of the photo this line was read from, starting at 1" },
+          dup: { type: "boolean", description: "True when this is the same printed line already listed from the previous photo (the photos overlap), not a second order" }
         },
-        required: ["name", "qty", "total"],
+        required: ["name", "qty", "total", "page", "dup"],
         additionalProperties: false
       }
     },
@@ -47,7 +49,21 @@ const PROMPT = `This is a photo of a restaurant or cafe bill, usually Indonesian
 - Do not list subtotal, tax, PB1, service, rounding, payment, change or discount lines as items; put tax and service in extras.
 - Keep modifiers (like "Pedas" or "Less sugar") inside the item name only if they have no price of their own; a priced add-on is its own item.
 - Check that the item totals add up to the printed subtotal. If they do not, look again at the digits that might be misread.
-- If the photo is not a bill, return an empty items list.`;
+- If the photo is not a bill, return an empty items list.
+- page is 1 and dup is false for every line.`;
+
+// A long bill photographed in parts: the photos are given in order, from the top of the bill to the bottom.
+const PROMPT_PAGES = n => `These ${n} photos are consecutive parts of ONE long restaurant or cafe bill, usually Indonesian, numbered photo 1 to photo ${n} from the top of the bill to the bottom. List every food and drink line of the whole bill.
+- Consecutive photos usually overlap: the last lines of one photo are often the first lines of the next. List such an overlapping line from both photos, with dup false on the first and dup true on the second, so it is counted once.
+- dup is true only for the same printed line seen again because the photos overlap. Two separate lines with the same name and price (ordered twice) are both dup false.
+- page is the number of the photo the line was read from. Keep the lines in bill order.
+- Prices are rupiah. "25.000", "25,000" and "25rb" all mean 25000. Return whole numbers.
+- total is the line total (what the bill prints at the right of that line). If only a unit price is printed, multiply by qty.
+- Do not list subtotal, tax, PB1, service, rounding, payment, change or discount lines as items; put tax and service in extras. Subtotal, extras, discount and count are for the whole bill and are usually printed on the last photo; list each extra once even if it shows on two photos.
+- Keep modifiers (like "Pedas" or "Less sugar") inside the item name only if they have no price of their own; a priced add-on is its own item.
+- Check that the item totals without dup lines add up to the printed subtotal. If they do not, look again at the digits that might be misread and at the overlap.
+- If the photos are not a bill, return an empty items list.`;
+const MAX_PAGES = 5;
 
 function cors(origin) {
   return {
@@ -83,29 +99,34 @@ export default {
     }
     if (request.method !== "POST") return reply({ error: "method" }, 405, origin);
 
-    let image, mediaType;
-    try { ({ image, mediaType } = await request.json()); } catch { return reply({ error: "bad_request" }, 400, origin); }
-    if (typeof image !== "string" || !image || image.length > MAX_IMAGE) return reply({ error: "bad_image" }, 400, origin);
-    if (!["image/jpeg", "image/png", "image/webp"].includes(mediaType)) mediaType = "image/jpeg";
+    // One photo ({ image, mediaType }) or the parts of one long bill ({ images: [{ image, mediaType }, ...] }).
+    let body;
+    try { body = await request.json(); } catch { return reply({ error: "bad_request" }, 400, origin); }
+    const pages = Array.isArray(body.images) ? body.images : [{ image: body.image, mediaType: body.mediaType }];
+    if (!pages.length || pages.length > MAX_PAGES) return reply({ error: "bad_image" }, 400, origin);
+    for (const pg of pages) {
+      if (!pg || typeof pg.image !== "string" || !pg.image || pg.image.length > MAX_IMAGE) return reply({ error: "bad_image" }, 400, origin);
+      if (!["image/jpeg", "image/png", "image/webp"].includes(pg.mediaType)) pg.mediaType = "image/jpeg";
+    }
     if (await overLimit(env, request)) return reply({ error: "limit" }, 429, origin);
 
     const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
     try {
       const msg = await client.messages.create({
         model: env.MODEL || MODEL,
-        max_tokens: 4000,
+        max_tokens: pages.length > 1 ? 8000 : 4000,
         output_config: { format: { type: "json_schema", schema: SCHEMA } },
         messages: [{
           role: "user",
-          content: [
-            { type: "image", source: { type: "base64", media_type: mediaType, data: image } },
-            { type: "text", text: PROMPT }
-          ]
+          content: pages.length === 1
+            ? [{ type: "image", source: { type: "base64", media_type: pages[0].mediaType, data: pages[0].image } }, { type: "text", text: PROMPT }]
+            : pages.flatMap((pg, i) => [{ type: "text", text: `Photo ${i + 1}:` }, { type: "image", source: { type: "base64", media_type: pg.mediaType, data: pg.image } }])
+              .concat({ type: "text", text: PROMPT_PAGES(pages.length) })
         }]
       });
       if (msg.stop_reason === "refusal" || msg.stop_reason === "max_tokens") return reply({ error: "unreadable" }, 422, origin);
       const text = msg.content.find(b => b.type === "text")?.text || "{}";
-      return reply(JSON.parse(text), 200, origin);
+      return reply({ ...JSON.parse(text), pages: pages.length }, 200, origin);
     } catch (e) {
       const status = e instanceof Anthropic.APIError ? e.status : 0;
       console.log("scan failed", status, e?.message);
