@@ -170,6 +170,24 @@ a.addrow { display: block; text-decoration: none; }
 .explain b { color: var(--fg); font-weight: 600; }
 .explain .f { font-family: var(--f-num); font-size: 11.5px; display: block; }
 .tag { font-size: 12px; color: var(--muted); margin-left: 6px; }
+.row.partial { flex-direction: column; align-items: stretch; gap: 8px; }
+.prow { display: flex; align-items: center; gap: 10px; }
+.prow .pill { white-space: nowrap; }
+.tstep { flex: 1 1 0; display: grid; gap: 3px; }
+.tstep small { font-size: 11.5px; color: var(--muted); }
+.tstep .stepper { margin-left: 0; justify-content: space-between; }
+.tline { position: relative; height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--muted) 22%, transparent); overflow: hidden; }
+.tline span { position: absolute; top: 0; bottom: 0; border-radius: 4px; background: var(--accent); }
+.tlx { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--muted); margin-top: -4px; }
+.wgrid { display: grid; gap: 4px; padding: 12px 16px; align-items: center; font-size: 12.5px; }
+.wgrid .h { text-align: center; font-size: 11px; color: var(--muted); }
+.wgrid .n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 6px; }
+.wgrid .m { color: var(--muted); font-size: 12px; }
+.wgrid .c { height: 20px; border-radius: 6px; background: color-mix(in srgb, var(--muted) 18%, transparent); }
+.wgrid .c.on { background: var(--accent); }
+.wgrid .c.half { background: linear-gradient(90deg, var(--accent) 50%, color-mix(in srgb, var(--muted) 18%, transparent) 50%); }
+.wgrid .k { text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ptime { display: block; font-size: 12px; color: var(--muted); }
 .themes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .theme { background: var(--cell); border-radius: 16px; padding: 8px; text-align: left; display: grid; gap: 8px; box-shadow: 0 0 0 0 var(--chalk); }
 .theme[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--chalk), 0 0 0 5px rgba(0,0,0,.35); }
@@ -477,8 +495,8 @@ const STR = {
     start: "Mulai", end: "Selesai", duration: h => `Durasi ${h} jam.`, courts: "Lapangan", length: "Durasi", addCourt: "+ Tambah lapangan", courtN: n => `Lapangan ${n}`,
     courtsNote: (ch, a, b) => `Total ${ch} jam lapangan, ${a}–${b}. Biaya "Per jam" dibagi menurut jam lapangan yang dipakai di tiap jam.`, courtHours: "jam lapangan", crt: "lap", payment: "Pembayaran", bankName: "Nama bank", bankNo: "No. rekening", bankHolder: "Atas nama", bank: "Rekening", payee: "Penerima", none: "Tidak ada",
     payeeNote: "Penerima ikut dihitung, tapi tidak masuk pesan.", payeeMode: "Penerima adalah", fromPlayers: "Pemain", otherName: "Lainnya", payeeOtherName: "Nama penerima", payeeOtherNote: "Penerima bukan pemain, jadi tidak ikut dibagi biaya. Semua pemain ditagih penuh.", players: n => `${n} pemain`, name: "Nama", payeeTag: "penerima", addPlayer: "+ Tambah pemain",
-    hoursPlayed: "Jam main", hours: h => `${h} jam`, addPartial: "+ Pemain tidak main full", noName: "(tanpa nama)", del: "Hapus", less: "Kurangi", more: "Tambah",
-    partialNote: h => `Semua pemain dianggap main penuh ${h} jam. Tambahkan hanya yang tidak full; dianggap main dari awal.`,
+    hoursPlayed: "Jam main", hours: h => `${h} jam`, addPartial: "+ Pemain tidak main full", arrive: "Datang", leave: "Pulang", tagLate: "Datang telat", tagEarly: "Pulang cepat", whoGrid: "Siapa main tiap jam", gridCount: "Jumlah", emptySlot: t => `Tidak ada yang main jam ${t}, jadi biaya lapangan jam itu dibagi ke semua pemain.`, noName: "(tanpa nama)", del: "Hapus", less: "Kurangi", more: "Tambah",
+    partialNote: (a, b) => `Semua pemain dianggap main penuh ${a}–${b}. Tambahkan hanya yang datang telat atau pulang cepat. Tombol − / + geser 30 menit.`,
     cost: "Biaya", amount: "Nominal", perHour: "Per jam", equal: "Rata", perHourHint: "Per jam: dibagi sesuai lama main tiap pemain.", equalHint: "Rata: dibagi sama besar ke semua pemain.", allFull: "Semua pemain main penuh, jadi setiap biaya dibagi rata. Pilihan Per jam muncul kalau ada pemain yang tidak main full.", addCost: "+ Tambah biaya", rounding: "Pembulatan per orang (ke 1rb)", rNone: "Tidak", rNear: "Terdekat", newCost: "Lain-lain",
     foodOn: "Ada pembagian makanan", food: "Makanan", foodName: "Nama makanan", price: "Harga", each: "Per orang", shared: "Dibagi", addFood: "+ Tambah makanan",
     foodNote: "Ketuk nama untuk memilih siapa yang ditagih. Per orang: tiap orang bayar harga penuh. Dibagi: harga dibagi rata ke orang yang dipilih.", foodOff: "Makanan tidak dimasukkan ke tagihan.",
@@ -520,7 +538,7 @@ const STR = {
     stepOf: (i, n) => `Step ${i} of ${n}`, mode: "Layout", guided: "Guided", standard: "Standard", modeNote: "Guided: one page per step until the Bill. Standard: every section in the tabs at the bottom.", next: s => `Next: ${s}`, back: "Back", done: "Done", newBill: "New bill", clearPage: "Clear this page", clearConfirm: t => `Clear everything on the ${t} page? Other pages stay as they are.`, newConfirm: "Clear everything and start a new bill?",
     matchNote: "The title is the first line of the message. Opponent is optional.", placeNote: "Played on more than one court? Add each court with its own start time and duration.",
     payeeName: "Payee name", payNote: "This account is the last line of the message. Every player is billed.",
-    hoursIf: "Hours played (if someone left early)", foodAsk: "Any food to split?", svcTax: "Service & tax", svc: "Service charge", tax: "Tax (PB)", foodSub: "Food subtotal", foodTotal: "Food total", svcTaxNote: "Type the service charge and tax in Rupiah, exactly as printed on the bill (leave empty if none). Both are spread over the orders by price, so the total matches the bill.", svcLine: (sv, tx) => [sv ? "service" : "", tx ? "tax" : ""].filter(Boolean).join(" + "), scanSvc: x => `Use from the bill: ${x}`, pctOf: x => `≈ ${x}% of subtotal`, scanFilled: "Filled in from the bill scan", scan: "Photo of the food bill", scanReading: "Reading the bill…", scanAi: "AI is reading the bill…", aiLeft: n => `AI reads left today: ${n}.`, aiOut: n => `Today's AI limit (${n} bills) is used up, so this bill was read by the basic reader. AI is back tomorrow.`, scanLoading: "Getting the reader ready (first time only, about 8 MB)…",
+    hoursIf: "Hours played (if someone came late or left early)", foodAsk: "Any food to split?", svcTax: "Service & tax", svc: "Service charge", tax: "Tax (PB)", foodSub: "Food subtotal", foodTotal: "Food total", svcTaxNote: "Type the service charge and tax in Rupiah, exactly as printed on the bill (leave empty if none). Both are spread over the orders by price, so the total matches the bill.", svcLine: (sv, tx) => [sv ? "service" : "", tx ? "tax" : ""].filter(Boolean).join(" + "), scanSvc: x => `Use from the bill: ${x}`, pctOf: x => `≈ ${x}% of subtotal`, scanFilled: "Filled in from the bill scan", scan: "Photo of the food bill", scanReading: "Reading the bill…", scanAi: "AI is reading the bill…", aiLeft: n => `AI reads left today: ${n}.`, aiOut: n => `Today's AI limit (${n} bills) is used up, so this bill was read by the basic reader. AI is back tomorrow.`, scanLoading: "Getting the reader ready (first time only, about 8 MB)…",
     scanTitle: "What the bill says", scanCheck: "Check quantity, name and price (price = line total) and untick anything that is not food. Then just pick who ordered each one.",
     scanNone: "No food items could be read. Try a closer, straighter, brighter photo, or add them by hand.", scanFail: "Could not read the photo. The first use needs internet to download the reader.",
     scanAdd: n => `Add ${n} items`, qty: "Quantity", scanCount: (n, q) => `The bill lists ${n} items, ${q} were read. Check the quantities.`, scanTotal: t => `Total read ${t}.`, scanMatch: t => `Total read ${t}, matches the bill subtotal.`, scanDiff: (t, b) => `Total read ${t}, differs from the bill subtotal ${b}. Check for a misread price.`, cancel: "Cancel", retry: "Retake",
@@ -533,8 +551,8 @@ const STR = {
     start: "Start", end: "End", duration: h => `Duration ${h} ${h === 1 ? "hour" : "hours"}.`, courts: "Courts", length: "Duration", addCourt: "+ Add court", courtN: n => `Court ${n}`,
     courtsNote: (ch, a, b) => `${ch} court hours in total, ${a}–${b}. "Per hour" costs follow how many courts are in use each hour.`, courtHours: "court hours", crt: "ct", payment: "Payment", bankName: "Bank", bankNo: "Account no.", bankHolder: "Account name", bank: "Bank account", payee: "Payee", none: "None",
     payeeNote: "The payee is included in the split but left out of the message.", payeeMode: "Payee is", fromPlayers: "A player", otherName: "Other", payeeOtherName: "Payee name", payeeOtherNote: "The payee is not a player, so they are left out of the split. Every player is billed in full.", players: n => `${n} players`, name: "Name", payeeTag: "payee", addPlayer: "+ Add player",
-    hoursPlayed: "Hours played", hours: h => `${h} h`, addPartial: "+ Player who left early", noName: "(no name)", del: "Delete", less: "Less", more: "More",
-    partialNote: h => `Everyone is counted for the full ${h} hours. Add only players who left early; they are counted from the start.`,
+    hoursPlayed: "Hours played", hours: h => `${h} h`, addPartial: "+ Player who came late or left early", arrive: "Arrived", leave: "Left", tagLate: "Came late", tagEarly: "Left early", whoGrid: "Who played each hour", gridCount: "Players", emptySlot: t => `Nobody played ${t}, so that court time is split among all players.`, noName: "(no name)", del: "Delete", less: "Less", more: "More",
+    partialNote: (a, b) => `Everyone is counted for the full session, ${a}–${b}. Add only players who came late or left early. − / + moves 30 minutes.`,
     cost: "Cost", amount: "Amount", perHour: "Per hour", equal: "Equal", perHourHint: "Per hour: split by how long each player played.", equalHint: "Equal: split evenly among all players.", allFull: "Everyone played the full session, so every cost is split evenly. Per hour shows up when someone left early.", addCost: "+ Add cost", rounding: "Rounding per person (to 1k)", rNone: "None", rNear: "Nearest", newCost: "Other",
     foodOn: "Split food", food: "Food", foodName: "Food name", price: "Price", each: "Each", shared: "Shared", addFood: "+ Add food",
     foodNote: "Tap names to choose who pays. Each: every person pays the full price. Shared: the price is split among the people chosen.", foodOff: "Food is not included in the bills.",
@@ -735,6 +753,9 @@ function loadS() {
   // Up and Down were removed (Lius, 2026-11-19): every saved session starts on Nearest once; None stays available.
   if (!d.roundV3) { d.round = "near1000"; d.roundV3 = 1; }
   if (d.round !== "0") d.round = "near1000";
+  // Players who did not play the whole session now keep when they arrived and left (hours from the session start).
+  // Older sessions only kept how long they played, always counted from the start.
+  for (const q of d.partial || []) if (q.from === undefined) { q.from = 0; q.to = +q.hours || 0; delete q.hours; }
   if (isSplit()) { d.foodOn = true; d.courts = []; d.vs = ""; d.partial = []; d.payer = d.payer || ""; }
   return d;
 }
@@ -819,7 +840,10 @@ function clock(offset) {
   return String(Math.floor(t / 60)).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0");
 }
 const PID = () => isSplit() && S.payer && S.players.some(p => p.id === S.payer) ? S.payer : "";
-const hoursOf = p => { const x = S.partial.find(q => q.player === p.id); return x ? +x.hours || 0 : fullHours(); };
+// When a player was on court, as hours from the session start, kept inside the session.
+const timeOf = p => { const H = fullHours(), x = S.partial.find(q => q.player === p.id); if (!x) return { from: 0, to: H };
+  const from = Math.min(Math.max(0, +x.from || 0), H); return { from, to: Math.min(Math.max(from, +x.to || 0), H) }; };
+const isPartial = p => { const t = timeOf(p); return t.from > 0 || t.to < fullHours(); };
 const hasHourly = () => S.costs.some(c => c.split === "hours");
 
 const svcAmt = () => Math.max(0, +S.foodSvcAmt || 0), taxAmt = () => Math.max(0, +S.foodTaxAmt || 0);
@@ -827,7 +851,7 @@ const svcAmt = () => Math.max(0, +S.foodSvcAmt || 0), taxAmt = () => Math.max(0,
 const foodRate = () => { const sub = foodSubOf(S); return sub ? 1 + (svcAmt() + taxAmt()) / sub : 1; };
 // An amount as a share of the subtotal, for the small "≈ 5%" hint (one decimal, local decimal mark).
 const pctOfSub = v => { const sub = foodSubOf(S); return v && sub ? L().pctOf((Math.round(v / sub * 1000) / 10).toLocaleString(P.lang === "id" ? "id-ID" : "en-US")) : ""; };
-// Per-hour costs are split hour by hour among the players on court; early leavers count from the start.
+// Per-hour costs are split hour by hour among the players on court between the time they arrived and left.
 function compute() {
   const ps = S.players, T = L();
   const rows = ps.map(p => ({ p, parts: {}, food: 0, foodLines: [] }));
@@ -846,15 +870,16 @@ function compute() {
     r.food *= fk;
   }
   // Per-hour costs follow court-hours: each time slice costs (courts in use × its length) ÷ total court-hours,
-  // shared by the players on court then. Players who left early count from the start.
+  // shared by the players on court then. Court time nobody played is shared by everyone, so the total still adds up.
   const sp = span(), H = sp.b, CH = courtHours();
-  const hs = rows.map(r => Math.min(hoursOf(r.p), H));
-  const pts = [...new Set([0, H, ...hs, ...sp.list.flatMap(x => [x.a, x.b])])].filter(x => x >= 0 && x <= H).sort((a, b) => a - b);
+  const ts = rows.map(r => timeOf(r.p));
+  const pts = [...new Set([0, H, ...ts.flatMap(t => [t.from, t.to]), ...sp.list.flatMap(x => [x.a, x.b])])].filter(x => x >= 0 && x <= H).sort((a, b) => a - b);
   const segs = [];
   for (let i = 0; i < pts.length - 1; i++) {
-    const a = pts[i], b = pts[i + 1], present = rows.map((r, j) => j).filter(j => hs[j] > a);
-    const w = sp.list.filter(x => x.a <= a && x.b >= b).length;
-    if (present.length && w) segs.push({ a, b, present, w });
+    const a = pts[i], b = pts[i + 1], w = sp.list.filter(x => x.a <= a && x.b >= b).length;
+    let present = rows.map((r, j) => j).filter(j => ts[j].from <= a && ts[j].to >= b), empty = false;
+    if (!present.length) { present = rows.map((r, j) => j); empty = true; }
+    if (present.length && w) segs.push({ a, b, present, w, empty });
   }
   let costTotal = 0;
   for (const c of S.costs) {
@@ -1019,18 +1044,44 @@ function viewPemain(T) {
     <div class="group-title">${T.hoursIf}</div>
     <div class="group">
       ${S.partial.map((q, i) => {
-        const taken = S.partial.filter((x, j) => j !== i).map(x => x.player);
-        return `<div class="row"><button type="button" class="minus" data-del-partial="${i}" aria-label="${T.del}">−</button>
+        const taken = S.partial.filter((x, j) => j !== i).map(x => x.player), p = S.players.find(x => x.id === q.player);
+        const t = p ? timeOf(p) : { from: +q.from || 0, to: +q.to || 0 }, H = fullHours();
+        const tag = [t.from > 0 ? T.tagLate : "", t.to < H ? T.tagEarly : ""].filter(Boolean).join(" · ");
+        const step = (k, v) => `<div class="tstep"><small>${k === "from" ? T.arrive : T.leave}</small><div class="stepper"><button type="button" data-tstep="-0.5" data-k="${k}" data-i="${i}" aria-label="${T.less}">−</button><span>${clock(v)}</span><button type="button" data-tstep="0.5" data-k="${k}" data-i="${i}" aria-label="${T.more}">+</button></div></div>`;
+        return `<div class="row partial"><div class="prow"><button type="button" class="minus" data-del-partial="${i}" aria-label="${T.del}">−</button>
           <select aria-label="${T.name}" data-partial="${i}" style="direction:ltr;text-align:left;color:var(--fg);flex:1 1 auto">${S.players.filter(p => !taken.includes(p.id)).map(p => `<option value="${p.id}"${p.id === q.player ? " selected" : ""}>${pname(p)}</option>`).join("")}</select>
-          <div class="stepper"><button type="button" data-step="-0.5" data-i="${i}" aria-label="${T.less}">−</button><span>${T.hours(q.hours)}</span><button type="button" data-step="0.5" data-i="${i}" aria-label="${T.more}">+</button></div></div>`;
+          ${tag ? `<span class="pill warn">${tag}</span>` : ""}</div>
+          <div class="prow">${step("from", t.from)}${step("to", t.to)}</div>
+          ${H > 0 ? `<div class="tline" aria-hidden="true"><span style="left:${t.from / H * 100}%;width:${(t.to - t.from) / H * 100}%"></span></div>
+          <div class="tlx" aria-hidden="true"><span>${clock(0)}</span><span>${clock(H)}</span></div>` : ""}</div>`;
       }).join("")}
       ${free.length ? `<div class="row"><button type="button" class="addrow" id="add-partial">${T.addPartial}</button></div>` : ""}
     </div>
-    <p class="foot">${T.partialNote(fullHours())}</p>` : ""}`;
+    <p class="foot">${T.partialNote(sessionStart(), sessionEnd())}</p>${whoGrid(T)}` : ""}`;
+}
+
+// "Who played each hour": one column per hour (half hours when the session is short and someone came or left on the half),
+// a filled cell when the player was there the whole slot, half filled when only part of it, and the head count under it.
+function whoGrid(T) {
+  const H = fullHours(); if (!anyPartial() || !H) return "";
+  const ts = S.players.map(p => ({ p, t: timeOf(p) }));
+  const halves = [H, ...ts.flatMap(x => [x.t.from, x.t.to])].some(v => v % 1) && H <= 4;
+  const st = halves ? 0.5 : 1, slots = [];
+  for (let a = 0; a < H - 1e-9; a += st) slots.push([a, Math.min(H, a + st)]);
+  const cell = (t, a, b) => { const o = Math.max(0, Math.min(t.to, b) - Math.max(t.from, a)); return o >= b - a - 1e-9 ? "on" : o > 0 ? "half" : ""; };
+  const label = (a, b) => halves ? clock(a) : clock(a).replace(/:00$/, "") + "–" + clock(b).replace(/:00$/, "");
+  const empty = slots.filter(([a, b]) => !ts.some(x => cell(x.t, a, b)));
+  return `<div class="group-title">${T.whoGrid}</div>
+    <div class="group"><div class="wgrid" style="grid-template-columns:minmax(64px,auto) repeat(${slots.length},1fr)">
+      <span></span>${slots.map(([a, b]) => `<span class="h">${label(a, b)}</span>`).join("")}
+      ${ts.map(x => `<span class="n">${pname(x.p)}</span>${slots.map(([a, b]) => `<span class="c ${cell(x.t, a, b)}"></span>`).join("")}`).join("")}
+      <span class="n m">${T.gridCount}</span>${slots.map(([a, b]) => `<span class="k">${ts.filter(x => cell(x.t, a, b)).length}</span>`).join("")}
+    </div></div>
+    ${empty.length ? `<p class="foot">${T.emptySlot(empty.map(([a, b]) => `${clock(a)}–${clock(b)}`).join(", "))}</p>` : ""}`;
 }
 
 // Per jam only changes anything when someone did not play the whole session.
-const anyPartial = () => S.partial.some(q => S.players.some(p => p.id === q.player) && q.hours < fullHours());
+const anyPartial = () => S.players.some(isPartial);
 function viewBiaya(T) {
   const choose = anyPartial();
   return (choose ? "" : `<p class="foot" style="margin:6px 16px 4px">${T.allFull}</p>`) + S.costs.map(c => `
@@ -1128,7 +1179,7 @@ function viewTagihan(T) {
     <div class="group-title">${T.perPlayer}</div>
     <div class="group">
       ${res.rows.map(r => `<button type="button" class="row person" data-open="${r.p.id}" aria-expanded="${open === r.p.id}">
-          <span class="name">${pname(r.p)}${r.p.id === PID() ? `<span class="tag">${T.payeeTag}</span>` : ""}</span>
+          <span class="name">${pname(r.p)}${r.p.id === PID() ? `<span class="tag">${T.payeeTag}</span>` : ""}${!isSplit() && isPartial(r.p) ? (t => `<small class="ptime">${clock(t.from)}–${clock(t.to)} · ${[t.from > 0 ? T.tagLate : "", t.to < fullHours() ? T.tagEarly : ""].filter(Boolean).join(" · ")}</small>`)(timeOf(r.p)) : ""}</span>
           <span class="amt" data-v="${r.final}">${rb(r.final)}</span><span class="chev">›</span></button>
         ${open === r.p.id ? `<div class="explain">${explainHtml(T, res, r)}</div>` : ""}`).join("")}
     </div>
@@ -1678,7 +1729,9 @@ $("content").addEventListener("click", e => {
   else if (d.v !== undefined) {
     if (d.s) S[d.s] = d.v; else S[d.col].find(x => x.id === d.id)[d.k] = d.v;
   } else if (d.delPlayer) removePlayer(d.delPlayer); else if (d.delPartial !== undefined) S.partial.splice(+d.delPartial, 1);
-  else if (d.step) { const q = S.partial[+d.i]; q.hours = Math.min(fullHours(), Math.max(0, q.hours + +d.step)); }
+  else if (d.tstep) { const q = S.partial[+d.i], H = fullHours(), v = Math.round(((+q[d.k] || 0) + +d.tstep) * 2) / 2;
+    if (d.k === "from") { q.from = Math.min(Math.max(0, v), H - 0.5); q.to = Math.max(q.to, q.from + 0.5); }
+    else { q.to = Math.max(Math.min(H, v), 0.5); q.from = Math.min(q.from, q.to - 0.5); } }
   else if (d.courtStep) { const c = S.courts.find(x => x.id === d.id); c.hours = Math.max(0.5, Math.min(24, c.hours + +d.courtStep)); }
   else if (d.delCourt) S.courts = S.courts.filter(c => c.id !== d.delCourt);
   else if (b.id === "add-court") { const last = S.courts[S.courts.length - 1]; S.courts.push({ id: uid("k"), name: (() => { let n = S.courts.length + 1; while (S.courts.some(c => c.name === T.courtN(n))) n++; return T.courtN(n); })(), start: last ? last.start : "18:00", hours: last ? last.hours : 2 }); }
@@ -1691,7 +1744,7 @@ $("content").addEventListener("click", e => {
   else if (d.open) open = open === d.open ? null : d.open;
   else if (b.id === "food-switch") S.foodOn = !S.foodOn;
   else if (b.id === "add-player") { S.players.push({ id: uid("p"), name: "" }); render(true); const ins = $("content").querySelectorAll('[data-col="players"]'); ins[ins.length - 1]?.focus(); return; }
-  else if (b.id === "add-partial") { const free = S.players.find(p => !S.partial.some(q => q.player === p.id)); S.partial.push({ player: free.id, hours: Math.max(0, fullHours() - 1) }); }
+  else if (b.id === "add-partial") { const free = S.players.find(p => !S.partial.some(q => q.player === p.id)); S.partial.push({ player: free.id, from: 0, to: Math.max(0.5, fullHours() - 1) }); }
   else if (b.id === "add-cost") S.costs.push({ id: uid("c"), name: T.newCost, amount: 0, split: "equal" });
   else if (b.id === "scan-bill") { clearPages(); $("bill-file").value = ""; $("bill-file").click(); return; }
   else if (b.id === "add-food") S.foodItems.push({ id: uid("f"), name: "", price: 0, mode: "each", who: [] });
