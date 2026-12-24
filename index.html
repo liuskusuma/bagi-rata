@@ -345,6 +345,19 @@ a.addrow { display: block; text-decoration: none; }
 [data-skin] .row input[type="date"], [data-skin] .row input[type="time"] { color-scheme: dark; }
 [data-light] .row input[type="date"], [data-light] .row input[type="time"] { color-scheme: light; }
 [data-light] .pill { background: var(--well) !important; color: var(--fg) !important; box-shadow: var(--inset-sm); }
+/* Payments list (Lius, 2026-12-24): Paid green, Not paid red, Says transferred amber; actions look like real buttons. */
+:root { --pay-ok-bg: #d7f2df; --pay-ok-fg: #17703a; --pay-no-bg: #fde2df; --pay-no-fg: #b42318; --pay-sent-bg: #fff1c9; --pay-sent-fg: #8a5a00; }
+[data-skin]:not([data-light]) { --pay-ok-bg: rgba(52,199,89,.2); --pay-ok-fg: #7ee8a6; --pay-no-bg: rgba(255,90,80,.2); --pay-no-fg: #ff9d95; --pay-sent-bg: rgba(255,200,60,.2); --pay-sent-fg: #ffd36b; }
+.pill.pay, [data-light] .pill.pay { font-size: 13px; padding: 4px 10px; box-shadow: none; }
+.pill.pay.ok, [data-light] .pill.pay.ok { background: var(--pay-ok-bg) !important; color: var(--pay-ok-fg) !important; }
+.pill.pay.warn, [data-light] .pill.pay.warn { background: var(--pay-no-bg) !important; color: var(--pay-no-fg) !important; }
+.pill.pay.sent, [data-light] .pill.pay.sent { background: var(--pay-sent-bg) !important; color: var(--pay-sent-fg) !important; }
+.row .pill.pay.ok::before { content: "✓ "; }
+.row .pill.pay.warn::before { content: "● "; font-size: 9px; vertical-align: 2px; }
+.pay-acts .chip, [data-skin] .pay-acts .chip { font-weight: 700; padding: 8px 16px; }
+.pay-acts .chip[data-pay-ok], [data-skin] .pay-acts .chip[data-pay-ok] { background: var(--accent); color: var(--accent-ink); box-shadow: 0 2px 6px rgba(0,0,0,.18); }
+.pay-acts .chip[data-pay-undo], [data-skin] .pay-acts .chip[data-pay-undo] { background: transparent; box-shadow: none; color: var(--muted); font-weight: 600; padding: 6px 14px; border: 1.5px solid color-mix(in srgb, var(--muted) 45%, transparent); }
+.pay-acts .chip[data-pay-proof], [data-skin] .pay-acts .chip[data-pay-proof] { background: transparent; box-shadow: none; color: var(--accent-text, var(--accent)); border: 1.5px solid currentColor; padding: 6.5px 14px; }
 [data-light] .tabs, [data-light] .stepbar { box-shadow: 0 -6px 16px rgba(0,0,0,.06); }
 [data-skin] .seg, [data-skin] .stepper { background: var(--well); box-shadow: var(--inset-sm); border-radius: 999px; padding: 4px; }
 [data-skin] .seg button { border-radius: 999px; }
@@ -1922,12 +1935,12 @@ function viewPays(T, res) {
   const st = r => pays[clName(r.p)] && pays[clName(r.p)].status;
   const paid = rows.filter(r => st(r) === "paid"), got = paid.reduce((a, r) => a + r.final, 0);
   const waiting = rows.filter(r => !st(r)).map(r => clName(r.p));
-  return `<div class="group-title"><span>${T.payTitle}</span><span class="pill ok">${T.payOf(paid.length, rows.length)}</span></div>
+  return `<div class="group-title"><span>${T.payTitle}</span><span class="pill pay ok">${T.payOf(paid.length, rows.length)}</span></div>
     <div class="group">
       <div class="row"><span class="lbl">${T.payIn}</span><span class="val">${rp(got)} / ${rp(rows.reduce((a, r) => a + r.final, 0))}</span></div>
       ${rows.map(r => {
         const n = clName(r.p), p = pays[n], s = p && p.status;
-        const pill = s === "paid" ? `<span class="pill ok">${T.payPaid}</span>` : s === "sent" ? `<span class="pill sent">${T.paySent}</span>` : `<span class="pill warn">${T.payNone}</span>`;
+        const pill = s === "paid" ? `<span class="pill pay ok">${T.payPaid}</span>` : s === "sent" ? `<span class="pill pay sent">${T.paySent}</span>` : `<span class="pill pay warn">${T.payNone}</span>`;
         const acts = s === "sent" ? `${p.proof ? `<button type="button" class="chip" data-pay-proof="${esc(n)}">${T.payProof}</button>` : ""}<button type="button" class="chip" aria-pressed="true" data-pay-ok="${esc(n)}">${T.payRecv}</button>`
           : s === "paid" ? `<button type="button" class="chip" data-pay-undo="${esc(n)}">${T.payUndo}</button>`
           : `<button type="button" class="chip" data-pay-ok="${esc(n)}">${T.payCash}</button>`;
